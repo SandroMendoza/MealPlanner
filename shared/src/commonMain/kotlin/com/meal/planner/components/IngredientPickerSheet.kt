@@ -90,6 +90,7 @@ private val generalUnits = listOf(
  *
  * A new ingredient's amount starts at [defaultQuantity], selected so typing replaces it. With
  * [requireQuantity], an ingredient can only be confirmed with an amount above zero.
+ * [amountExtras] adds content under the units on the amount step and gets the chosen name.
  *
  * On a short screen the keyboard leaves room for only a strip of the sheet, so both steps switch
  * to a layout of horizontally scrolling rows and the drag handle is left out.
@@ -104,7 +105,7 @@ fun IngredientPickerSheet(
     defaultQuantity: String = "",
     requireQuantity: Boolean = false,
     canChangeName: Boolean = true,
-    amountExtras: (@Composable () -> Unit)? = null
+    amountExtras: (@Composable (name: String) -> Unit)? = null
 ) {
     val spacing = MealPlannerTokens.spacing
     val compact = LocalCompactHeight.current
@@ -186,7 +187,7 @@ fun IngredientPickerSheet(
                     compact = compact,
                     onBack = if (canChangeName) { { searching = true } } else null,
                     onConfirm = confirm,
-                    extras = amountExtras
+                    extras = amountExtras?.let { extras -> { extras(name) } }
                 )
             }
         }
