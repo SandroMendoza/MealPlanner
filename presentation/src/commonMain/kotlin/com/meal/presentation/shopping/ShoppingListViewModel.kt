@@ -196,10 +196,12 @@ class ShoppingListViewModel(
     }
 
     /** Adds the item, and puts it in the group with [groupId] when one is given. */
-    fun addItem(name: String, quantity: Double?, unit: MeasurementUnit?, groupId: String? = null) {
+    /** With [markAsStaple], [name] also becomes a pantry staple, so the item lands in the Pantry staples section. */
+    fun addItem(name: String, quantity: Double?, unit: MeasurementUnit?, groupId: String? = null, markAsStaple: Boolean = false) {
         viewModelScope.launch {
             val itemKey = addShoppingListItemUseCase.execute(name, quantity, unit, _uiState.value.rangeStart, _uiState.value.rangeEnd)
             if (groupId != null) assignItemToGroupUseCase.execute(itemKey, groupId)
+            if (markAsStaple) setShoppingItemsAtHomeUseCase.execute(listOf(name), atHome = true)
         }
     }
 

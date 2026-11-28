@@ -441,21 +441,25 @@ val frenchStrings = Strings(
     spendingShareChooserTitle = "Partager le rapport de dépenses",
 
     // Walkthrough
-    walkthroughSkip = "Passer",
-    walkthroughNext = "Suivant",
-    walkthroughGetStarted = "Commencer",
-    walkthroughPageOf = { page, total -> "Page $page sur $total" },
-    walkthroughAddMeal = WalkthroughText("Planifiez un repas", "Dans l'onglet Plan de repas, touchez Ajouter un repas pour mettre une recette sur n'importe quel jour."),
-    walkthroughPickMeal = WalkthroughText("Choisissez le repas et le jour", "Choisissez une recette, puis le petit-déjeuner, le déjeuner, le dîner ou une collation. Touchez Changer pour choisir un autre jour."),
-    walkthroughRemoveMeal = WalkthroughText("Supprimez un repas", "Balayez un repas vers la gauche pour le supprimer. L'app vous demande d'abord de confirmer."),
-    walkthroughCreateRecipe = WalkthroughText("Créez une recette", "Dans l'onglet Recettes, touchez + pour ajouter votre recette avec une photo, des ingrédients et des étapes."),
-    walkthroughFilterRecipes = WalkthroughText("Trouvez la bonne recette", "Touchez le bouton filtre pour afficher les recettes par type de repas, cuisine, catégorie ou temps de préparation."),
-    walkthroughCheckItem = WalkthroughText("Cochez vos achats", "Votre liste de courses se remplit à partir de votre plan de repas. Touchez un article pour le cocher."),
-    walkthroughRemoveItem = WalkthroughText("Retirez un article", "Balayez un article vers la gauche pour le retirer de la liste."),
-    walkthroughGroupItem = WalkthroughText("Regroupez vos articles", "Balayez un article vers la droite pour le mettre dans un groupe, comme un magasin ou un rayon."),
-    walkthroughRecordPrice = WalkthroughText("Notez ce que vous payez", "Touchez le prix d'un article pour noter ce que vous avez payé. Les rapports de dépenses font le total."),
-    walkthroughPantryStaples = WalkthroughText("Produits de base", "Le sel, l'huile et les autres produits de base que vous avez sans doute sont rangés sous Produits de base. Touchez le titre pour les afficher."),
-    walkthroughReminders = WalkthroughText("Recevez des rappels", "Sur l'accueil, touchez la cloche pour activer un rappel quotidien pour chaque repas."),
+    walkthrough = WalkthroughStrings(
+        skip = "Passer",
+        next = "Suivant",
+        getStarted = "Commencer",
+        pageOf = { page, total -> "Page $page sur $total" },
+        addMeal = WalkthroughText("Planifiez un repas", "Dans l'onglet Plan de repas, touchez Ajouter un repas pour mettre une recette sur n'importe quel jour."),
+        pickMeal = WalkthroughText("Choisissez le repas et le jour", "Choisissez une recette, puis le petit-déjeuner, le déjeuner, le dîner ou une collation. Touchez Changer pour choisir un autre jour."),
+        removeMeal = WalkthroughText("Supprimez un repas", "Balayez un repas vers la gauche pour le supprimer. L'app vous demande d'abord de confirmer."),
+        createRecipe = WalkthroughText("Créez une recette", "Dans l'onglet Recettes, touchez + pour ajouter votre recette avec une photo, des ingrédients et des étapes."),
+        filterRecipes = WalkthroughText("Trouvez la bonne recette", "Touchez le bouton filtre pour afficher les recettes par type de repas, cuisine, catégorie ou temps de préparation."),
+        checkItem = WalkthroughText("Cochez vos achats", "Votre liste de courses se remplit à partir de votre plan de repas. Touchez un article pour le cocher."),
+        removeItem = WalkthroughText("Retirez un article", "Balayez un article vers la gauche pour le retirer de la liste."),
+        groupItem = WalkthroughText("Regroupez vos articles", "Balayez un article vers la droite pour le mettre dans un groupe, comme un magasin ou un rayon."),
+        recordPrice = WalkthroughText("Notez ce que vous payez", "Touchez le prix d'un article pour noter ce que vous avez payé. Les rapports de dépenses font le total."),
+        pantryStaples = WalkthroughText("Produits de base", "Le sel, l'huile et les autres produits de base que vous avez sans doute sont rangés sous Produits de base. Touchez le titre pour les afficher. Les titres des groupes masquent et affichent leurs articles de la même façon."),
+        selectItems = WalkthroughText("Sélectionnez plusieurs articles", "Appuyez longuement sur un article pour le sélectionner, puis touchez-en d'autres. Déplacez-les tous vers un groupe ou vers Produits de base, ou supprimez-les d'un coup."),
+        ingredients = WalkthroughText("Vos ingrédients", "Dans l'onglet Profil, ouvrez Ingrédients pour ajouter les vôtres, changer leurs images et choisir vos produits de base."),
+        reminders = WalkthroughText("Recevez des rappels", "Sur l'accueil, touchez la cloche pour activer un rappel quotidien pour chaque repas.")
+    ),
 
     // Home-screen widgets
     widget = WidgetStrings(
@@ -522,10 +526,22 @@ val frenchStrings = Strings(
                 "Balayez un article vers la gauche pour le retirer de la liste.",
                 "Balayez un article vers la droite pour le mettre dans un groupe, comme un magasin ou un rayon. Vous pouvez y créer un groupe.",
                 "Touchez le bouton dossier pour renommer ou supprimer des groupes.",
+                "Touchez le titre d'un groupe pour masquer ou afficher ses articles.",
                 "Touchez Ajouter un article pour ce qui ne vient pas d'une recette. Laissez la quantité vide si elle n'est pas utile.",
+                "Si l'article n'est pas encore dans vos ingrédients, activez Produit de base dans Ajouter un article pour le ranger directement sous Produits de base.",
                 "Le sel, l'huile et les autres produits de base que vous avez sans doute sont rangés sous Produits de base, en bas de la liste. Touchez le titre pour les afficher ou les masquer.",
-                "Appuyez longuement sur des articles pour les sélectionner, puis déplacez-les vers Produits de base ou remettez-les dans la liste.",
+                "Appuyez longuement sur un article pour le sélectionner, puis touchez-en d'autres. Déplacez-les vers un groupe, vers Produits de base ou dans la liste, ou supprimez-les tous d'un coup.",
                 "Touchez le prix d'un article pour noter ce que vous avez payé. La liste affiche le total dépensé."
+            )
+        ),
+        GuideSection(
+            title = "Ingrédients",
+            items = listOf(
+                "Ouvrez Ingrédients depuis l'onglet Profil.",
+                "Cherchez par nom, ou affichez seulement vos produits de base ou les ingrédients que vous avez ajoutés.",
+                "Touchez Ajouter des ingrédients pour en ajouter plusieurs à la fois. Appuyez sur Entrée après chaque nom.",
+                "Touchez un ingrédient pour changer son image ou revenir à l'image par défaut.",
+                "Touchez la maison sur un ingrédient pour en faire un produit de base. Les produits de base commencent sous Produits de base dans la liste de courses."
             )
         ),
         GuideSection(

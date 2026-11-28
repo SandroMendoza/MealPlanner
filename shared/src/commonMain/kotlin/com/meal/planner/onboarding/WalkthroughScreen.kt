@@ -25,6 +25,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -63,7 +64,7 @@ import com.meal.planner.theme.MealPlannerTokens
 import kotlinx.coroutines.launch
 import mealplanner.shared.generated.resources.Res
 
-private enum class Gesture { TAP, SWIPE_LEFT, SWIPE_RIGHT }
+private enum class Gesture { TAP, HOLD, SWIPE_LEFT, SWIPE_RIGHT }
 
 /**
  * One walkthrough page: a screenshot from `composeResources/files/walkthrough/` (its name without the
@@ -84,47 +85,53 @@ private class WalkthroughSet(val steps: List<WalkthroughStep>, val screenshotAsp
 
 /** Screenshots of a 1080x2400 phone screen without its status bar. */
 private val phoneSet = WalkthroughSet(listOf(
-    WalkthroughStep("add_meal", Rect(0.0389f, 0.8395f, 0.9611f, 0.8842f), Gesture.TAP) { it.walkthroughAddMeal },
-    WalkthroughStep("pick_meal", Rect(0.1991f, 0.4211f, 0.8380f, 0.4627f), Gesture.TAP) { it.walkthroughPickMeal },
-    WalkthroughStep("swipe_meal", Rect(0.0389f, 0.3351f, 0.9611f, 0.4298f), Gesture.SWIPE_LEFT) { it.walkthroughRemoveMeal },
-    WalkthroughStep("recipes", Rect(0.8380f, 0.8311f, 0.9491f, 0.8838f), Gesture.TAP) { it.walkthroughCreateRecipe },
-    WalkthroughStep("recipes", Rect(0.7315f, 0.0395f, 0.8037f, 0.0737f), Gesture.TAP) { it.walkthroughFilterRecipes },
-    WalkthroughStep("shopping", Rect(0.0278f, 0.3526f, 0.9722f, 0.3974f), Gesture.TAP) { it.walkthroughCheckItem },
-    WalkthroughStep("swipe_left_item", Rect(0f, 0.3526f, 1f, 0.3974f), Gesture.SWIPE_LEFT) { it.walkthroughRemoveItem },
-    WalkthroughStep("swipe_right_item", Rect(0f, 0.3526f, 1f, 0.3974f), Gesture.SWIPE_RIGHT) { it.walkthroughGroupItem },
-    WalkthroughStep("shopping", Rect(0.9028f, 0.2259f, 0.9954f, 0.2654f), Gesture.TAP) { it.walkthroughRecordPrice },
-    WalkthroughStep("pantry_staples", Rect(0.0278f, 0.7873f, 0.9722f, 0.8268f), Gesture.TAP) { it.walkthroughPantryStaples },
-    WalkthroughStep("home", Rect(0.8704f, 0.0316f, 0.9454f, 0.0671f), Gesture.TAP) { it.walkthroughReminders }
+    WalkthroughStep("add_meal", Rect(0.0389f, 0.8395f, 0.9611f, 0.8842f), Gesture.TAP) { it.walkthrough.addMeal },
+    WalkthroughStep("pick_meal", Rect(0.1991f, 0.4211f, 0.8380f, 0.4627f), Gesture.TAP) { it.walkthrough.pickMeal },
+    WalkthroughStep("swipe_meal", Rect(0.0389f, 0.3351f, 0.9611f, 0.4298f), Gesture.SWIPE_LEFT) { it.walkthrough.removeMeal },
+    WalkthroughStep("recipes", Rect(0.8380f, 0.8311f, 0.9491f, 0.8838f), Gesture.TAP) { it.walkthrough.createRecipe },
+    WalkthroughStep("recipes", Rect(0.7315f, 0.0395f, 0.8037f, 0.0737f), Gesture.TAP) { it.walkthrough.filterRecipes },
+    WalkthroughStep("shopping", Rect(0.0278f, 0.3526f, 0.9722f, 0.3974f), Gesture.TAP) { it.walkthrough.checkItem },
+    WalkthroughStep("swipe_left_item", Rect(0f, 0.3526f, 1f, 0.3974f), Gesture.SWIPE_LEFT) { it.walkthrough.removeItem },
+    WalkthroughStep("swipe_right_item", Rect(0f, 0.3526f, 1f, 0.3974f), Gesture.SWIPE_RIGHT) { it.walkthrough.groupItem },
+    WalkthroughStep("shopping", Rect(0.9028f, 0.2259f, 0.9954f, 0.2654f), Gesture.TAP) { it.walkthrough.recordPrice },
+    WalkthroughStep("pantry_staples", Rect(0.0278f, 0.7873f, 0.9722f, 0.8268f), Gesture.TAP) { it.walkthrough.pantryStaples },
+    WalkthroughStep("select_items", Rect(0f, 0.1987f, 1f, 0.2539f), Gesture.HOLD) { it.walkthrough.selectItems },
+    WalkthroughStep("ingredients", Rect(0.0389f, 0.5601f, 0.9611f, 0.6158f), Gesture.TAP) { it.walkthrough.ingredients },
+    WalkthroughStep("home",Rect(0.8704f, 0.0316f, 0.9454f, 0.0671f), Gesture.TAP) { it.walkthrough.reminders }
 ), screenshotAspectRatio = 1080f / 2280f)
 
 /** Screenshots of a 2560x1600 tablet screen in landscape without its status bar. */
 private val tabletLandscapeSet = WalkthroughSet(listOf(
-    WalkthroughStep("tablet_land_add_meal", Rect(0.2625f, 0.9175f, 0.8000f, 0.9794f), Gesture.TAP) { it.walkthroughAddMeal },
-    WalkthroughStep("tablet_land_pick_meal", Rect(0.3000f, 0.4008f, 0.7000f, 0.4523f), Gesture.TAP) { it.walkthroughPickMeal },
-    WalkthroughStep("tablet_land_swipe_meal", Rect(0.1375f, 0.2519f, 0.5281f, 0.3582f), Gesture.SWIPE_LEFT) { it.walkthroughRemoveMeal },
-    WalkthroughStep("tablet_land_recipes", Rect(0.9437f, 0.9072f, 0.9875f, 0.9794f), Gesture.TAP) { it.walkthroughCreateRecipe },
-    WalkthroughStep("tablet_land_recipes", Rect(0.9156f, 0.0412f, 0.9344f, 0.0722f), Gesture.TAP) { it.walkthroughFilterRecipes },
-    WalkthroughStep("tablet_land_shopping", Rect(0.5008f, 0.1450f, 1f, 0.2068f), Gesture.TAP) { it.walkthroughCheckItem },
-    WalkthroughStep("tablet_land_swipe_left_item", Rect(0.5008f, 0.1450f, 1f, 0.2068f), Gesture.SWIPE_LEFT) { it.walkthroughRemoveItem },
-    WalkthroughStep("tablet_land_swipe_right_item", Rect(0.5008f, 0.1450f, 1f, 0.2068f), Gesture.SWIPE_RIGHT) { it.walkthroughGroupItem },
-    WalkthroughStep("tablet_land_shopping", Rect(0.9512f, 0.0219f, 0.9887f, 0.0831f), Gesture.TAP) { it.walkthroughRecordPrice },
-    WalkthroughStep("tablet_land_pantry_staples", Rect(0.5008f, 0.9381f, 1f, 1f), Gesture.TAP) { it.walkthroughPantryStaples },
-    WalkthroughStep("tablet_land_home", Rect(0.8984f, 0.0335f, 0.9172f, 0.0644f), Gesture.TAP) { it.walkthroughReminders }
+    WalkthroughStep("tablet_land_add_meal", Rect(0.2625f, 0.9175f, 0.8000f, 0.9794f), Gesture.TAP) { it.walkthrough.addMeal },
+    WalkthroughStep("tablet_land_pick_meal", Rect(0.3000f, 0.4008f, 0.7000f, 0.4523f), Gesture.TAP) { it.walkthrough.pickMeal },
+    WalkthroughStep("tablet_land_swipe_meal", Rect(0.1375f, 0.2519f, 0.5281f, 0.3582f), Gesture.SWIPE_LEFT) { it.walkthrough.removeMeal },
+    WalkthroughStep("tablet_land_recipes", Rect(0.9437f, 0.9072f, 0.9875f, 0.9794f), Gesture.TAP) { it.walkthrough.createRecipe },
+    WalkthroughStep("tablet_land_recipes", Rect(0.9156f, 0.0412f, 0.9344f, 0.0722f), Gesture.TAP) { it.walkthrough.filterRecipes },
+    WalkthroughStep("tablet_land_shopping", Rect(0.5008f, 0.1450f, 1f, 0.2068f), Gesture.TAP) { it.walkthrough.checkItem },
+    WalkthroughStep("tablet_land_swipe_left_item", Rect(0.5008f, 0.1450f, 1f, 0.2068f), Gesture.SWIPE_LEFT) { it.walkthrough.removeItem },
+    WalkthroughStep("tablet_land_swipe_right_item", Rect(0.5008f, 0.1450f, 1f, 0.2068f), Gesture.SWIPE_RIGHT) { it.walkthrough.groupItem },
+    WalkthroughStep("tablet_land_shopping", Rect(0.9512f, 0.0219f, 0.9887f, 0.0831f), Gesture.TAP) { it.walkthrough.recordPrice },
+    WalkthroughStep("tablet_land_pantry_staples", Rect(0.5008f, 0.9381f, 1f, 1f), Gesture.TAP) { it.walkthrough.pantryStaples },
+    WalkthroughStep("tablet_land_select_items", Rect(0.5008f, 0.0619f, 1f, 0.1237f), Gesture.HOLD) { it.walkthrough.selectItems },
+    WalkthroughStep("tablet_land_ingredients", Rect(0.0750f, 0.5644f, 0.9875f, 0.6263f), Gesture.TAP) { it.walkthrough.ingredients },
+    WalkthroughStep("tablet_land_home",Rect(0.8984f, 0.0335f, 0.9172f, 0.0644f), Gesture.TAP) { it.walkthrough.reminders }
 ), screenshotAspectRatio = 2560f / 1552f)
 
 /** Screenshots of a 1600x2560 tablet screen in portrait without its status bar. */
 private val tabletPortraitSet = WalkthroughSet(listOf(
-    WalkthroughStep("tablet_port_add_meal", Rect(0.0700f, 0.8854f, 0.9300f, 0.9236f), Gesture.TAP) { it.walkthroughAddMeal },
-    WalkthroughStep("tablet_port_pick_meal", Rect(0.1800f, 0.4387f, 0.8200f, 0.4705f), Gesture.TAP) { it.walkthroughPickMeal },
-    WalkthroughStep("tablet_port_swipe_meal", Rect(0.0700f, 0.1557f, 0.9300f, 0.2213f), Gesture.SWIPE_LEFT) { it.walkthroughRemoveMeal },
-    WalkthroughStep("tablet_port_recipes", Rect(0.9100f, 0.8790f, 0.9800f, 0.9236f), Gesture.TAP) { it.walkthroughCreateRecipe },
-    WalkthroughStep("tablet_port_recipes", Rect(0.8650f, 0.0255f, 0.8950f, 0.0446f), Gesture.TAP) { it.walkthroughFilterRecipes },
-    WalkthroughStep("tablet_port_shopping", Rect(0f, 0.1469f, 0.5000f, 0.1851f), Gesture.TAP) { it.walkthroughCheckItem },
-    WalkthroughStep("tablet_port_swipe_left_item", Rect(0f, 0.1469f, 0.5000f, 0.1851f), Gesture.SWIPE_LEFT) { it.walkthroughRemoveItem },
-    WalkthroughStep("tablet_port_swipe_right_item", Rect(0f, 0.1469f, 0.5000f, 0.1851f), Gesture.SWIPE_RIGHT) { it.walkthroughGroupItem },
-    WalkthroughStep("tablet_port_shopping", Rect(0.4219f, 0.1091f, 0.4819f, 0.1469f), Gesture.TAP) { it.walkthroughRecordPrice },
-    WalkthroughStep("tablet_port_pantry_staples", Rect(0f, 0.8471f, 1f, 0.8854f), Gesture.TAP) { it.walkthroughPantryStaples },
-    WalkthroughStep("tablet_port_home", Rect(0.8875f, 0.0207f, 0.9175f, 0.0398f), Gesture.TAP) { it.walkthroughReminders }
+    WalkthroughStep("tablet_port_add_meal", Rect(0.0700f, 0.8854f, 0.9300f, 0.9236f), Gesture.TAP) { it.walkthrough.addMeal },
+    WalkthroughStep("tablet_port_pick_meal", Rect(0.1800f, 0.4387f, 0.8200f, 0.4705f), Gesture.TAP) { it.walkthrough.pickMeal },
+    WalkthroughStep("tablet_port_swipe_meal", Rect(0.0700f, 0.1557f, 0.9300f, 0.2213f), Gesture.SWIPE_LEFT) { it.walkthrough.removeMeal },
+    WalkthroughStep("tablet_port_recipes", Rect(0.9100f, 0.8790f, 0.9800f, 0.9236f), Gesture.TAP) { it.walkthrough.createRecipe },
+    WalkthroughStep("tablet_port_recipes", Rect(0.8650f, 0.0255f, 0.8950f, 0.0446f), Gesture.TAP) { it.walkthrough.filterRecipes },
+    WalkthroughStep("tablet_port_shopping", Rect(0f, 0.1469f, 0.5000f, 0.1851f), Gesture.TAP) { it.walkthrough.checkItem },
+    WalkthroughStep("tablet_port_swipe_left_item", Rect(0f, 0.1469f, 0.5000f, 0.1851f), Gesture.SWIPE_LEFT) { it.walkthrough.removeItem },
+    WalkthroughStep("tablet_port_swipe_right_item", Rect(0f, 0.1469f, 0.5000f, 0.1851f), Gesture.SWIPE_RIGHT) { it.walkthrough.groupItem },
+    WalkthroughStep("tablet_port_shopping", Rect(0.4219f, 0.1091f, 0.4819f, 0.1469f), Gesture.TAP) { it.walkthrough.recordPrice },
+    WalkthroughStep("tablet_port_pantry_staples", Rect(0f, 0.8471f, 1f, 0.8854f), Gesture.TAP) { it.walkthrough.pantryStaples },
+    WalkthroughStep("tablet_port_select_items", Rect(0f, 0.1338f, 0.5000f, 0.1720f), Gesture.HOLD) { it.walkthrough.selectItems },
+    WalkthroughStep("tablet_port_ingredients", Rect(0.0200f, 0.3487f, 0.9800f, 0.3869f), Gesture.TAP) { it.walkthrough.ingredients },
+    WalkthroughStep("tablet_port_home",Rect(0.8875f, 0.0207f, 0.9175f, 0.0398f), Gesture.TAP) { it.walkthrough.reminders }
 ), screenshotAspectRatio = 1600f / 2512f)
 
 /**
@@ -155,7 +162,7 @@ fun WalkthroughScreen(onFinish: () -> Unit, modifier: Modifier = Modifier) {
             modifier = Modifier.centeredMaxWidth().padding(horizontal = spacing.sm, vertical = spacing.xs),
             horizontalArrangement = Arrangement.End
         ) {
-            TextButton(onClick = onFinish) { Text(strings.walkthroughSkip) }
+            TextButton(onClick = onFinish) { Text(strings.walkthrough.skip) }
         }
 
         HorizontalPager(
@@ -175,20 +182,34 @@ fun WalkthroughScreen(onFinish: () -> Unit, modifier: Modifier = Modifier) {
             PageIndicator(
                 count = steps.size,
                 current = pagerState.currentPage,
-                description = strings.walkthroughPageOf(pagerState.currentPage + 1, steps.size)
+                description = strings.walkthrough.pageOf(pagerState.currentPage + 1, steps.size)
             )
-            Button(
-                onClick = {
-                    if (onLastPage) {
-                        onFinish()
-                    } else {
-                        scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) }
-                    }
-                },
-                shape = MaterialTheme.shapes.extraLarge,
-                modifier = Modifier.fillMaxWidth()
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(spacing.md)
             ) {
-                Text(if (onLastPage) strings.walkthroughGetStarted else strings.walkthroughNext)
+                if (pagerState.currentPage > 0) {
+                    OutlinedButton(
+                        onClick = { scope.launch { pagerState.animateScrollToPage(pagerState.currentPage - 1) } },
+                        shape = MaterialTheme.shapes.extraLarge,
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text(strings.back)
+                    }
+                }
+                Button(
+                    onClick = {
+                        if (onLastPage) {
+                            onFinish()
+                        } else {
+                            scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) }
+                        }
+                    },
+                    shape = MaterialTheme.shapes.extraLarge,
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text(if (onLastPage) strings.walkthrough.getStarted else strings.walkthrough.next)
+                }
             }
         }
     }
@@ -300,6 +321,7 @@ private fun AnnotatedScreenshot(step: WalkthroughStep, aspectRatio: Float, theme
             drawRoundRect(accent, target.topLeft, target.size, corner, style = Stroke(width = 3.dp.toPx()))
             when (step.gesture) {
                 Gesture.TAP -> drawTapPulse(target, corner, accent, progress)
+                Gesture.HOLD -> drawHoldHint(target, accent, progress)
                 Gesture.SWIPE_LEFT -> drawSwipeHint(target, accent, progress, towardsStart = true)
                 Gesture.SWIPE_RIGHT -> drawSwipeHint(target, accent, progress, towardsStart = false)
             }
@@ -315,6 +337,25 @@ private fun DrawScope.drawTapPulse(target: Rect, corner: CornerRadius, color: Co
         size = Size(target.width + grow * 2, target.height + grow * 2),
         cornerRadius = CornerRadius(corner.x + grow),
         style = Stroke(width = 2.dp.toPx())
+    )
+}
+
+/** A fingertip resting on the target while a ring fills around it, then lifts. */
+private fun DrawScope.drawHoldHint(target: Rect, color: Color, progress: Float) {
+    val center = target.center
+    val fingertip = 10.dp.toPx()
+    val ring = fingertip + 6.dp.toPx()
+    val alpha = if (progress < 0.85f) 1f else (1f - progress) / 0.15f
+    drawCircle(Color.White.copy(alpha = alpha), radius = fingertip, center = center)
+    drawCircle(color.copy(alpha = alpha), radius = fingertip, center = center, style = Stroke(width = 2.dp.toPx()))
+    drawArc(
+        color = color.copy(alpha = alpha),
+        startAngle = -90f,
+        sweepAngle = 360f * (progress / 0.85f).coerceAtMost(1f),
+        useCenter = false,
+        topLeft = Offset(center.x - ring, center.y - ring),
+        size = Size(ring * 2, ring * 2),
+        style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round)
     )
 }
 

@@ -4,6 +4,7 @@ import com.meal.domain.model.Ingredient
 import com.meal.domain.model.IngredientCatalog
 import com.meal.domain.model.ShoppingGroup
 import com.meal.domain.model.ShoppingListItem
+import com.meal.domain.model.normalizedIngredientName
 import kotlinx.datetime.LocalDate
 
 enum class ShoppingListRangeMode { WEEK, RANGE, DAY }
@@ -74,6 +75,16 @@ data class ShoppingListUiState(
 
     val totalSpent: Double
         get() = items.sumOf { it.price ?: 0.0 }
+
+    /**
+     * Whether [name] is not an ingredient yet: neither one of [availableIngredients] nor a name or
+     * alias in the ingredient catalogue, ignoring case and surrounding spaces.
+     */
+    fun isNewIngredient(name: String): Boolean {
+        if (name.isBlank() || IngredientCatalog.find(name) != null) return false
+        val normalized = normalizedIngredientName(name)
+        return availableIngredients.none { normalizedIngredientName(it.name) == normalized }
+    }
 
     /**
      * Items to buy, split by shopping group, in group order with ungrouped items last. Items at

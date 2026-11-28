@@ -29,7 +29,7 @@ class FeatureGuideStringsTest {
     @Test
     fun walkthroughPageCounterIncludesItsNumbers() {
         Language.entries.forEach { language ->
-            val text = language.strings().walkthroughPageOf(2, 5)
+            val text = language.strings().walkthrough.pageOf(2, 5)
             assertTrue("2" in text && "5" in text, "$language: $text")
         }
     }

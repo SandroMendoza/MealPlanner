@@ -433,21 +433,25 @@ val englishStrings = Strings(
     spendingShareChooserTitle = "Share spending report",
 
     // Walkthrough
-    walkthroughSkip = "Skip",
-    walkthroughNext = "Next",
-    walkthroughGetStarted = "Get started",
-    walkthroughPageOf = { page, total -> "Page $page of $total" },
-    walkthroughAddMeal = WalkthroughText("Plan a meal", "On the Meal plan tab, tap Add meal to put a recipe on any day."),
-    walkthroughPickMeal = WalkthroughText("Choose the meal and day", "Pick a recipe, then choose breakfast, lunch, dinner or a snack. Tap Change to pick another day."),
-    walkthroughRemoveMeal = WalkthroughText("Remove a meal", "Swipe a meal to the left to remove it. The app asks you to confirm first."),
-    walkthroughCreateRecipe = WalkthroughText("Create a recipe", "On the Recipes tab, tap + to add your own recipe with a photo, ingredients and steps."),
-    walkthroughFilterRecipes = WalkthroughText("Find the right recipe", "Tap the filter button to show recipes by meal type, cuisine, category or prep time."),
-    walkthroughCheckItem = WalkthroughText("Check off what you buy", "Your shopping list fills itself from your meal plan. Tap an item to check it off."),
-    walkthroughRemoveItem = WalkthroughText("Remove an item", "Swipe an item to the left to remove it from the list."),
-    walkthroughGroupItem = WalkthroughText("Group your items", "Swipe an item to the right to put it in a group, such as a store or an aisle."),
-    walkthroughRecordPrice = WalkthroughText("Note what you paid", "Tap the price on an item to record what you paid. Spending reports add it up."),
-    walkthroughPantryStaples = WalkthroughText("Pantry staples", "Salt, oil and other staples you likely have wait under Pantry staples. Tap the heading to show them."),
-    walkthroughReminders = WalkthroughText("Get meal reminders", "On Home, tap the bell to turn on a daily reminder for each meal."),
+    walkthrough = WalkthroughStrings(
+        skip = "Skip",
+        next = "Next",
+        getStarted = "Get started",
+        pageOf = { page, total -> "Page $page of $total" },
+        addMeal = WalkthroughText("Plan a meal", "On the Meal plan tab, tap Add meal to put a recipe on any day."),
+        pickMeal = WalkthroughText("Choose the meal and day", "Pick a recipe, then choose breakfast, lunch, dinner or a snack. Tap Change to pick another day."),
+        removeMeal = WalkthroughText("Remove a meal", "Swipe a meal to the left to remove it. The app asks you to confirm first."),
+        createRecipe = WalkthroughText("Create a recipe", "On the Recipes tab, tap + to add your own recipe with a photo, ingredients and steps."),
+        filterRecipes = WalkthroughText("Find the right recipe", "Tap the filter button to show recipes by meal type, cuisine, category or prep time."),
+        checkItem = WalkthroughText("Check off what you buy", "Your shopping list fills itself from your meal plan. Tap an item to check it off."),
+        removeItem = WalkthroughText("Remove an item", "Swipe an item to the left to remove it from the list."),
+        groupItem = WalkthroughText("Group your items", "Swipe an item to the right to put it in a group, such as a store or an aisle."),
+        recordPrice = WalkthroughText("Note what you paid", "Tap the price on an item to record what you paid. Spending reports add it up."),
+        pantryStaples = WalkthroughText("Pantry staples", "Salt, oil and other staples you likely have wait under Pantry staples. Tap the heading to show them. Group headings hide and show their items the same way."),
+        selectItems = WalkthroughText("Select several items", "Press and hold an item to select it, then tap others. Move them all to a group or to Pantry staples, or remove them at once."),
+        ingredients = WalkthroughText("Your ingredients", "On the Profile tab, open Ingredients to add your own, change their pictures and choose your pantry staples."),
+        reminders = WalkthroughText("Get meal reminders", "On Home, tap the bell to turn on a daily reminder for each meal.")
+    ),
 
     // Home-screen widgets
     widget = WidgetStrings(
@@ -514,10 +518,22 @@ val englishStrings = Strings(
                 "Swipe an item to the left to remove it from the list.",
                 "Swipe an item to the right to put it in a group, such as a store or an aisle. You can create a new group there.",
                 "Tap the folder button to rename or delete groups.",
+                "Tap a group's heading to hide or show its items.",
                 "Tap Add item for things that aren't in a recipe. Leave the amount empty when it doesn't need one.",
+                "When the item isn't one of your ingredients yet, turn on Pantry staple in Add item to put it straight under Pantry staples.",
                 "Salt, oil and other staples you likely have sit under Pantry staples at the bottom of the list. Tap the heading to show or hide them.",
-                "Press and hold items to select them, then move them to Pantry staples or back to the list.",
+                "Press and hold an item to select it, then tap others. Move them to a group, to Pantry staples or back to the list, or remove them all at once.",
                 "Tap the price on an item to note what you paid. The list shows the total spent."
+            )
+        ),
+        GuideSection(
+            title = "Ingredients",
+            items = listOf(
+                "Open Ingredients from the Profile tab.",
+                "Search by name, or show only your pantry staples or the ingredients you added.",
+                "Tap Add ingredients to add several at once. Press Enter after each name.",
+                "Tap an ingredient to change its picture or go back to the default one.",
+                "Tap the house on an ingredient to make it a pantry staple. Staples start under Pantry staples on the shopping list."
             )
         ),
         GuideSection(
