@@ -33,6 +33,11 @@ It is a Kotlin Multiplatform project with a shared Compose Multiplatform UI.
 prints a summary per module, and exits non-zero if anything fails. On Windows, run it from
 Git Bash. HTML reports land in `<module>/build/reports/tests/testAndroidHostTest/`.
 
+## Website
+
+The app's website is [`docs/index.html`](./docs/index.html), served by GitHub Pages from
+`master` at https://sandromendoza.github.io/MealPlanner/.
+
 ## Privacy
 
 The privacy policy is in [`docs/privacy-policy.html`](./docs/privacy-policy.html).
