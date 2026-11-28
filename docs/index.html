@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Meal Planner</title>
-<meta name="description" content="Plan your week, cook from built-in recipes and shop from one smart list. No account, no ads, works fully offline.">
+<meta name="description" content="Plan your week, cook from built-in recipes and shop from one smart list.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Meal Planner">
 <meta property="og:description" content="Plan your week, cook from built-in recipes and shop from one smart list.">
@@ -70,8 +70,6 @@
   }
   .button:hover { filter: brightness(1.08); }
   .button svg { width: 22px; height: 22px; fill: currentColor; }
-  .badges { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-top: 1.5rem; padding: 0; list-style: none; }
-  .badges li { background: var(--tint); border-radius: 999px; padding: 0.3rem 0.85rem; font-size: 0.9rem; }
 
   /* Screenshots */
   .shots {
@@ -97,11 +95,17 @@
   .card ul { margin: 0; padding-left: 1.1rem; }
   .card li { margin: 0.25rem 0; }
 
-  /* Privacy */
-  .privacy { background: var(--tint); border-radius: 20px; padding: 2rem 1.5rem; }
-  .privacy ul { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); margin: 0 0 1.5rem; padding: 0; list-style: none; }
-  .privacy li strong { display: block; }
-  .privacy li span { color: var(--muted); font-size: 0.95rem; }
+  /* Roadmap */
+  .roadmap { background: var(--tint); border-radius: 20px; padding: 2rem 1.5rem; }
+  .roadmap ol { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); margin: 0; padding: 0; list-style: none; }
+  .roadmap li { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 1.25rem 1.5rem; }
+  .roadmap .step {
+    display: inline-block; margin-bottom: 0.6rem; padding: 0.15rem 0.7rem; border-radius: 999px;
+    background: var(--primary); color: var(--on-primary); font-size: 0.8rem; font-weight: 600;
+  }
+  .roadmap .later { background: transparent; color: var(--primary); border: 1px solid var(--primary); }
+  .roadmap h3 { font-size: 1.1rem; margin-bottom: 0.4rem; }
+  .roadmap li p { margin: 0; color: var(--muted); }
 
   footer { border-top: 1px solid var(--border); padding: 2rem 0 3rem; color: var(--muted); font-size: 0.95rem; }
   footer .wrap { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; justify-content: space-between; }
@@ -119,11 +123,6 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2.5v19l10.5-9.5L4 2.5zm12 8 2.8-1.6L6.5 1.8 16 10.5zm0 3L6.5 22.2l12.3-7.1L16 13.5zm4.2-3.8-2.6-1.5-2.4 2.3 2.4 2.3 2.6-1.5c.9-.5.9-1.1 0-1.6z"/></svg>
       Get it on Google Play
     </a>
-    <ul class="badges">
-      <li>No account</li>
-      <li>No ads</li>
-      <li>Works offline</li>
-    </ul>
   </div>
 </header>
 
@@ -193,17 +192,53 @@
     </div>
   </section>
 
-  <section aria-labelledby="privacy">
+  <section aria-labelledby="roadmap">
     <div class="wrap">
-      <div class="privacy">
-        <h2 id="privacy">Your data stays with you</h2>
-        <p class="lead">Meal Planner keeps everything on your phone. The developer never receives your data.</p>
-        <ul>
-          <li><strong>No account</strong><span>Open the app and start planning. No sign-up.</span></li>
-          <li><strong>Fully offline</strong><span>The app never connects to the internet.</span></li>
-          <li><strong>No ads, no tracking</strong><span>No ads, no analytics and no crash reporting.</span></li>
-        </ul>
-        <a href="privacy-policy.html">Read the privacy policy</a>
+      <div class="roadmap">
+        <h2 id="roadmap">What's coming</h2>
+        <p class="lead">Macros come first, then the recipe community. The rest are planned, in no fixed order.</p>
+        <ol>
+          <li>
+            <span class="step">Next</span>
+            <h3>Macros</h3>
+            <p>See calories, protein, carbs and fat for each recipe, each meal and each day of your plan.</p>
+          </li>
+          <li>
+            <span class="step later">After that</span>
+            <h3>Recipe community</h3>
+            <p>Post your recipes for other cooks, browse theirs and import the ones you like straight into the app.</p>
+          </li>
+          <li>
+            <span class="step later">Later</span>
+            <h3>iPhone app</h3>
+            <p>Meal Planner on iOS, with the same recipes, plans and shopping list.</p>
+          </li>
+          <li>
+            <span class="step later">Later</span>
+            <h3>Macro goals</h3>
+            <p>Set a daily target for calories or protein and see how each day of your plan compares.</p>
+          </li>
+          <li>
+            <span class="step later">Later</span>
+            <h3>Cook from your pantry</h3>
+            <p>Get recipe ideas from the ingredients you already have at home, so less food goes to waste.</p>
+          </li>
+          <li>
+            <span class="step later">Later</span>
+            <h3>Plan templates</h3>
+            <p>Save a week that worked and reuse it, or repeat last week's plan in one tap.</p>
+          </li>
+          <li>
+            <span class="step later">Later</span>
+            <h3>Shared household list</h3>
+            <p>Share the shopping list with your household, so everyone sees and ticks off the same items.</p>
+          </li>
+          <li>
+            <span class="step later">Later</span>
+            <h3>Import from a link</h3>
+            <p>Paste a link to a recipe website and get the ingredients and steps filled in.</p>
+          </li>
+        </ol>
       </div>
     </div>
   </section>
