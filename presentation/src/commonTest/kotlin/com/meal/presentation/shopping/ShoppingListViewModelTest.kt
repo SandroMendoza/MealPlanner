@@ -576,6 +576,28 @@ class ShoppingListViewModelTest {
     }
 
     @Test
+    fun addingANewIngredientAsAStapleSendsItToPantryStaples() {
+        val vm = viewModel()
+
+        vm.addItem("Lola's Chili Oil", 1.0, MeasurementUnit.PIECE, markAsStaple = true)
+        vm.addItem("Paper Towels", 1.0, MeasurementUnit.PIECE)
+
+        assertEquals(listOf("Lola's Chili Oil"), vm.state.value.atHomeSection?.items?.map { it.name })
+        assertEquals(listOf("Paper Towels"), vm.state.value.sections.flatMap { it.items }.map { it.name })
+    }
+
+    @Test
+    fun onlyNamesThatAreNotIngredientsYetCountAsNew() {
+        val state = viewModel().state.value
+
+        assertTrue(state.isNewIngredient("Lola's Chili Oil"))
+        assertFalse(state.isNewIngredient(" rice "))
+        assertFalse(state.isNewIngredient("Garlic"))
+        assertFalse(state.isNewIngredient("Ube Jam"))
+        assertFalse(state.isNewIngredient("  "))
+    }
+
+    @Test
     fun readAloudDoesNothingWhenEverythingIsChecked() {
         shopping.setItems(weekStart, weekEnd, listOf(shoppingItem("salt", checked = true)))
         val vm = viewModel()

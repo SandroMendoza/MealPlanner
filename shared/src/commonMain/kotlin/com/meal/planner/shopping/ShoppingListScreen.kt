@@ -63,6 +63,7 @@ import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -227,14 +228,29 @@ fun ShoppingListScreen(viewModel: ShoppingListViewModel = koinViewModel(), quick
 
         if (uiState.showAddItemDialog) {
             var groupId by remember { mutableStateOf<String?>(null) }
+            var markAsStaple by remember { mutableStateOf(false) }
             IngredientPickerSheet(
                 knownNames = remember(uiState.availableIngredients) { uiState.availableIngredients.map { it.name } },
                 editing = null,
-                onConfirm = { row -> viewModel.addItem(row.name, row.quantity.toDoubleOrNull(), row.unit, groupId) },
+                onConfirm = { row ->
+                    viewModel.addItem(
+                        name = row.name,
+                        quantity = row.quantity.toDoubleOrNull(),
+                        unit = row.unit,
+                        groupId = groupId,
+                        markAsStaple = markAsStaple && uiState.isNewIngredient(row.name)
+                    )
+                    markAsStaple = false
+                },
                 onDismiss = { viewModel.dismissAddItemDialog() },
                 defaultQuantity = "1",
-                amountExtras = if (uiState.groups.isEmpty()) null else {
-                    { GroupChoice(groups = uiState.groups, selectedId = groupId, onSelect = { groupId = it }) }
+                amountExtras = { name ->
+                    if (uiState.groups.isNotEmpty()) {
+                        GroupChoice(groups = uiState.groups, selectedId = groupId, onSelect = { groupId = it })
+                    }
+                    if (uiState.isNewIngredient(name)) {
+                        StapleChoice(checked = markAsStaple, onCheckedChange = { markAsStaple = it })
+                    }
                 }
             )
         }
@@ -717,6 +733,27 @@ private fun GroupChoice(groups: List<ShoppingGroup>, selectedId: String?, onSele
                 )
             }
         }
+    }
+}
+
+/** Shown when adding an item whose ingredient doesn't exist yet, to make it a pantry staple straight away. */
+@Composable
+private fun StapleChoice(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    val spacing = MealPlannerTokens.spacing
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(spacing.md)
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(LocalStrings.current.ingredientsScreen.staple, style = MaterialTheme.typography.labelLarge)
+            Text(
+                LocalStrings.current.ingredientsScreen.stapleHint,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        Switch(checked = checked, onCheckedChange = onCheckedChange)
     }
 }
 

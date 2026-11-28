@@ -442,21 +442,25 @@ val spanishStrings = Strings(
     spendingShareChooserTitle = "Compartir informe de gastos",
 
     // Walkthrough
-    walkthroughSkip = "Omitir",
-    walkthroughNext = "Siguiente",
-    walkthroughGetStarted = "Empezar",
-    walkthroughPageOf = { page, total -> "Página $page de $total" },
-    walkthroughAddMeal = WalkthroughText("Planifica una comida", "En la pestaña Plan de comidas, toca Añadir Comida para poner una receta en cualquier día."),
-    walkthroughPickMeal = WalkthroughText("Elige la comida y el día", "Elige una receta y luego el desayuno, la comida, la cena o un snack. Toca Cambiar para elegir otro día."),
-    walkthroughRemoveMeal = WalkthroughText("Quita una comida", "Desliza una comida hacia la izquierda para quitarla. La app te pide confirmarlo antes."),
-    walkthroughCreateRecipe = WalkthroughText("Crea una receta", "En la pestaña Recetas, toca + para añadir tu propia receta con foto, ingredientes y pasos."),
-    walkthroughFilterRecipes = WalkthroughText("Encuentra la receta adecuada", "Toca el botón de filtro para ver recetas por tipo de comida, cocina, categoría o tiempo de preparación."),
-    walkthroughCheckItem = WalkthroughText("Marca lo que compras", "Tu lista de compras se llena sola con tu plan de comidas. Toca un artículo para marcarlo."),
-    walkthroughRemoveItem = WalkthroughText("Quita un artículo", "Desliza un artículo hacia la izquierda para quitarlo de la lista."),
-    walkthroughGroupItem = WalkthroughText("Agrupa tus artículos", "Desliza un artículo hacia la derecha para ponerlo en un grupo, como una tienda o un pasillo."),
-    walkthroughRecordPrice = WalkthroughText("Anota lo que pagaste", "Toca el precio de un artículo para anotar lo que pagaste. Los informes de gastos lo suman."),
-    walkthroughPantryStaples = WalkthroughText("Básicos de despensa", "La sal, el aceite y otros básicos que seguramente tienes están en Básicos de despensa. Toca el título para verlos."),
-    walkthroughReminders = WalkthroughText("Recibe recordatorios", "En Inicio, toca la campana para activar un recordatorio diario para cada comida."),
+    walkthrough = WalkthroughStrings(
+        skip = "Omitir",
+        next = "Siguiente",
+        getStarted = "Empezar",
+        pageOf = { page, total -> "Página $page de $total" },
+        addMeal = WalkthroughText("Planifica una comida", "En la pestaña Plan de comidas, toca Añadir Comida para poner una receta en cualquier día."),
+        pickMeal = WalkthroughText("Elige la comida y el día", "Elige una receta y luego el desayuno, la comida, la cena o un snack. Toca Cambiar para elegir otro día."),
+        removeMeal = WalkthroughText("Quita una comida", "Desliza una comida hacia la izquierda para quitarla. La app te pide confirmarlo antes."),
+        createRecipe = WalkthroughText("Crea una receta", "En la pestaña Recetas, toca + para añadir tu propia receta con foto, ingredientes y pasos."),
+        filterRecipes = WalkthroughText("Encuentra la receta adecuada", "Toca el botón de filtro para ver recetas por tipo de comida, cocina, categoría o tiempo de preparación."),
+        checkItem = WalkthroughText("Marca lo que compras", "Tu lista de compras se llena sola con tu plan de comidas. Toca un artículo para marcarlo."),
+        removeItem = WalkthroughText("Quita un artículo", "Desliza un artículo hacia la izquierda para quitarlo de la lista."),
+        groupItem = WalkthroughText("Agrupa tus artículos", "Desliza un artículo hacia la derecha para ponerlo en un grupo, como una tienda o un pasillo."),
+        recordPrice = WalkthroughText("Anota lo que pagaste", "Toca el precio de un artículo para anotar lo que pagaste. Los informes de gastos lo suman."),
+        pantryStaples = WalkthroughText("Básicos de despensa", "La sal, el aceite y otros básicos que seguramente tienes están en Básicos de despensa. Toca el título para verlos. Los títulos de los grupos ocultan y muestran sus artículos de la misma forma."),
+        selectItems = WalkthroughText("Selecciona varios artículos", "Mantén pulsado un artículo para seleccionarlo y luego toca otros. Muévelos todos a un grupo o a Básicos de despensa, o bórralos a la vez."),
+        ingredients = WalkthroughText("Tus ingredientes", "En la pestaña Perfil, abre Ingredientes para añadir los tuyos, cambiar sus imágenes y elegir tus básicos de despensa."),
+        reminders = WalkthroughText("Recibe recordatorios", "En Inicio, toca la campana para activar un recordatorio diario para cada comida.")
+    ),
 
     // Home-screen widgets
     widget = WidgetStrings(
@@ -523,10 +527,22 @@ val spanishStrings = Strings(
                 "Desliza un artículo hacia la izquierda para quitarlo de la lista.",
                 "Desliza un artículo hacia la derecha para ponerlo en un grupo, como una tienda o un pasillo. Ahí puedes crear un grupo nuevo.",
                 "Toca el botón de carpeta para renombrar o borrar grupos.",
+                "Toca el título de un grupo para ocultar o mostrar sus artículos.",
                 "Toca Añadir artículo para lo que no viene de una receta. Deja la cantidad vacía si no hace falta.",
+                "Si el artículo aún no está entre tus ingredientes, activa Básico de despensa en Añadir artículo para ponerlo directamente en Básicos de despensa.",
                 "La sal, el aceite y otros básicos que seguramente tienes están en Básicos de despensa, al final de la lista. Toca el título para mostrarlos u ocultarlos.",
-                "Mantén pulsados los artículos para seleccionarlos y luego muévelos a Básicos de despensa o devuélvelos a la lista.",
+                "Mantén pulsado un artículo para seleccionarlo y luego toca otros. Muévelos a un grupo, a Básicos de despensa o de vuelta a la lista, o bórralos todos a la vez.",
                 "Toca el precio de un artículo para anotar lo que pagaste. La lista muestra el total gastado."
+            )
+        ),
+        GuideSection(
+            title = "Ingredientes",
+            items = listOf(
+                "Abre Ingredientes desde la pestaña Perfil.",
+                "Busca por nombre, o muestra solo tus básicos de despensa o los ingredientes que añadiste.",
+                "Toca Añadir ingredientes para añadir varios a la vez. Pulsa Intro después de cada nombre.",
+                "Toca un ingrediente para cambiar su imagen o volver a la imagen predeterminada.",
+                "Toca la casa en un ingrediente para hacerlo básico de despensa. Los básicos empiezan en Básicos de despensa en la lista de compras."
             )
         ),
         GuideSection(
