@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:description="@string/widget_recipe_of_the_day_description"
+    android:previewImage="@drawable/widget_picker_recipe_of_the_day"
     android:previewLayout="@layout/widget_preview_recipe_of_the_day"
     android:initialLayout="@layout/glance_default_loading_layout"
     android:minWidth="110dp"
