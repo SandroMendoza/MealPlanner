@@ -3,6 +3,7 @@ package com.meal.domain.strings
 import com.meal.domain.model.enums.Cuisine
 import com.meal.domain.model.enums.DayPeriod
 import com.meal.domain.model.enums.FoodCategory
+import com.meal.domain.model.enums.IngredientCategory
 import com.meal.domain.model.enums.MealType
 import com.meal.domain.model.enums.MeasurementUnit
 import kotlinx.datetime.DayOfWeek
@@ -145,6 +146,23 @@ private fun spanishMeasurementUnitLabel(unit: MeasurementUnit, quantity: Double)
         MeasurementUnit.TO_TASTE -> "al gusto"
         else -> unit.unit
     }
+}
+
+private fun spanishIngredientCategoryName(category: IngredientCategory): String = when (category) {
+    IngredientCategory.MEAT -> "Carne"
+    IngredientCategory.POULTRY -> "Aves"
+    IngredientCategory.SEAFOOD -> "Pescados y mariscos"
+    IngredientCategory.VEGETABLE -> "Verduras"
+    IngredientCategory.FRUIT -> "Frutas"
+    IngredientCategory.GRAIN_AND_NOODLES -> "Cereales y fideos"
+    IngredientCategory.LEGUMES_AND_TOFU -> "Legumbres y tofu"
+    IngredientCategory.NUTS_AND_SEEDS -> "Frutos secos y semillas"
+    IngredientCategory.DAIRY_AND_EGGS -> "Lácteos y huevos"
+    IngredientCategory.CONDIMENT_AND_SAUCE -> "Condimentos y salsas"
+    IngredientCategory.SPICE_AND_HERB -> "Especias y hierbas"
+    IngredientCategory.OILS_AND_FATS -> "Aceites y grasas"
+    IngredientCategory.BAKING_AND_SWEETS -> "Repostería y dulces"
+    IngredientCategory.OTHER -> "Otros"
 }
 
 val spanishStrings = Strings(
@@ -295,6 +313,23 @@ val spanishStrings = Strings(
     ingredientAddCustom = { name -> "Añadir «$name»" },
     ingredientAddAndNext = "Añadir y otro",
     ingredientDone = "Listo",
+    ingredientsScreen = IngredientsStrings(
+        categoryName = ::spanishIngredientCategoryName,
+        title = "Ingredientes",
+        searchPlaceholder = "Buscar ingredientes",
+        filterAll = "Todos",
+        mine = "Mis ingredientes",
+        noResults = "No se encontraron ingredientes",
+        add = "Añadir ingredientes",
+        addFieldLabel = "Nombre del ingrediente",
+        addHint = "Pulsa Intro después de cada nombre para añadir varios a la vez.",
+        alreadyExists = "Ya está en tus ingredientes",
+        save = { count -> if (count == 1) "Guardar 1 ingrediente" else "Guardar $count ingredientes" },
+        defaultPicture = "Usar imagen predeterminada",
+        staple = "Básico de despensa",
+        stapleHint = "Aparece en la sección Básicos de despensa de la lista de compras.",
+        removeFromListCd = { name -> "Quitar $name" }
+    ),
     instructionsSteps = "Pasos",
     instructionsWriteAll = "Escribir todo",
     instructionsWriteAllHint = "Un paso por línea",
@@ -423,6 +458,23 @@ val spanishStrings = Strings(
     walkthroughPantryStaples = WalkthroughText("Básicos de despensa", "La sal, el aceite y otros básicos que seguramente tienes están en Básicos de despensa. Toca el título para verlos."),
     walkthroughReminders = WalkthroughText("Recibe recordatorios", "En Inicio, toca la campana para activar un recordatorio diario para cada comida."),
 
+    // Home-screen widgets
+    widget = WidgetStrings(
+        nextMeal = "Próxima comida",
+        noUpcomingMeals = "No hay comidas planificadas en los próximos 7 días.",
+        today = "Hoy",
+        tomorrow = "Mañana",
+        mealNotes = "Notas de comidas",
+        noWeekNote = "No hay notas para esta semana.",
+        shoppingListEmpty = "No hay nada que comprar esta semana.",
+        recipeOfTheDay = "Receta del día",
+        shuffleCd = "Mostrar otra receta",
+        quickAddTitle = "Añadir a la lista de compras",
+        addedToShoppingList = { name -> "Se añadió \"$name\" a la lista de compras." },
+        settingsTitle = "Ajustes del widget",
+        showWeekNote = "Mostrar las notas de la semana"
+    ),
+
     // Feature guide
     featureGuide = "Cómo usar Meal Planner",
     featureGuideReplayWalkthrough = "Ver la presentación de nuevo",
@@ -510,6 +562,18 @@ val spanishStrings = Strings(
                 "Bloquear fechas pasadas, Leer en voz alta y las vistas del plan y de las recetas que se abren primero.",
                 "Moneda de los precios en la lista de compras y en los informes de gastos.",
                 "Acerca de Meal Planner y la política de privacidad."
+            )
+        ),
+        GuideSection(
+            title = "Widgets de la pantalla de inicio",
+            items = listOf(
+                "Mantén pulsado un espacio vacío de la pantalla de inicio, toca Widgets y busca Meal Planner.",
+                "Plan de hoy muestra las comidas de hoy. Mantenlo pulsado y toca el botón de ajustes para mostrar también las notas de la semana.",
+                "Notas de comidas muestra las notas que escribiste para esta semana.",
+                "Lista de compras muestra la lista de esta semana. Toca un artículo para marcarlo.",
+                "Próxima comida muestra la próxima comida que planificaste. Tócala para abrir la receta.",
+                "Receta del día elige cada día una receta de tus favoritas. Toca el botón de mezclar para ver otra.",
+                "Añadir rápido abre un cuadro para añadir un artículo a la lista de compras sin abrir la aplicación."
             )
         ),
         GuideSection(
