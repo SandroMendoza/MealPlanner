@@ -3,6 +3,7 @@ package com.meal.domain.strings
 import com.meal.domain.model.enums.Cuisine
 import com.meal.domain.model.enums.DayPeriod
 import com.meal.domain.model.enums.FoodCategory
+import com.meal.domain.model.enums.IngredientCategory
 import com.meal.domain.model.enums.MealType
 import com.meal.domain.model.enums.MeasurementUnit
 import kotlinx.datetime.DayOfWeek
@@ -137,6 +138,23 @@ private fun englishMeasurementUnitLabel(unit: MeasurementUnit, quantity: Double)
         MeasurementUnit.LOAF -> word("loaf", "loaves")
         else -> unit.unit
     }
+}
+
+private fun englishIngredientCategoryName(category: IngredientCategory): String = when (category) {
+    IngredientCategory.MEAT -> "Meat"
+    IngredientCategory.POULTRY -> "Poultry"
+    IngredientCategory.SEAFOOD -> "Seafood"
+    IngredientCategory.VEGETABLE -> "Vegetables"
+    IngredientCategory.FRUIT -> "Fruit"
+    IngredientCategory.GRAIN_AND_NOODLES -> "Grains and noodles"
+    IngredientCategory.LEGUMES_AND_TOFU -> "Legumes and tofu"
+    IngredientCategory.NUTS_AND_SEEDS -> "Nuts and seeds"
+    IngredientCategory.DAIRY_AND_EGGS -> "Dairy and eggs"
+    IngredientCategory.CONDIMENT_AND_SAUCE -> "Condiments and sauces"
+    IngredientCategory.SPICE_AND_HERB -> "Spices and herbs"
+    IngredientCategory.OILS_AND_FATS -> "Oils and fats"
+    IngredientCategory.BAKING_AND_SWEETS -> "Baking and sweets"
+    IngredientCategory.OTHER -> "Other"
 }
 
 val englishStrings = Strings(
@@ -287,6 +305,23 @@ val englishStrings = Strings(
     ingredientAddCustom = { name -> "Add \"$name\"" },
     ingredientAddAndNext = "Add & next",
     ingredientDone = "Done",
+    ingredientsScreen = IngredientsStrings(
+        categoryName = ::englishIngredientCategoryName,
+        title = "Ingredients",
+        searchPlaceholder = "Search ingredients",
+        filterAll = "All",
+        mine = "My ingredients",
+        noResults = "No ingredients found",
+        add = "Add ingredients",
+        addFieldLabel = "Ingredient name",
+        addHint = "Press Enter after each name to add several at once.",
+        alreadyExists = "Already in your ingredients",
+        save = { count -> if (count == 1) "Save 1 ingredient" else "Save $count ingredients" },
+        defaultPicture = "Use default picture",
+        staple = "Pantry staple",
+        stapleHint = "Starts in the Pantry staples section of the shopping list.",
+        removeFromListCd = { name -> "Remove $name" }
+    ),
     instructionsSteps = "Steps",
     instructionsWriteAll = "Write all",
     instructionsWriteAllHint = "One step per line",
@@ -414,6 +449,23 @@ val englishStrings = Strings(
     walkthroughPantryStaples = WalkthroughText("Pantry staples", "Salt, oil and other staples you likely have wait under Pantry staples. Tap the heading to show them."),
     walkthroughReminders = WalkthroughText("Get meal reminders", "On Home, tap the bell to turn on a daily reminder for each meal."),
 
+    // Home-screen widgets
+    widget = WidgetStrings(
+        nextMeal = "Next meal",
+        noUpcomingMeals = "No meals planned for the next 7 days.",
+        today = "Today",
+        tomorrow = "Tomorrow",
+        mealNotes = "Meal Notes",
+        noWeekNote = "No notes for this week.",
+        shoppingListEmpty = "Nothing to buy this week.",
+        recipeOfTheDay = "Recipe of the day",
+        shuffleCd = "Show another recipe",
+        quickAddTitle = "Add to shopping list",
+        addedToShoppingList = { name -> "Added \"$name\" to the shopping list." },
+        settingsTitle = "Widget settings",
+        showWeekNote = "Show the week's notes"
+    ),
+
     // Feature guide
     featureGuide = "How to use Meal Planner",
     featureGuideReplayWalkthrough = "Replay the walkthrough",
@@ -501,6 +553,18 @@ val englishStrings = Strings(
                 "Lock past dates, Read aloud, and the meal plan and recipe views that open first.",
                 "Currency for prices on the shopping list and in spending reports.",
                 "About Meal Planner and the privacy policy."
+            )
+        ),
+        GuideSection(
+            title = "Home-screen widgets",
+            items = listOf(
+                "Press and hold an empty spot on your home screen, tap Widgets and find Meal Planner.",
+                "Today's plan shows today's meals. Press and hold it, then tap the settings button to show the week's notes too.",
+                "Meal Notes shows the notes you wrote for this week.",
+                "Shopping list shows this week's list. Tap an item to check it off.",
+                "Next meal shows the next meal you planned. Tap it to open the recipe.",
+                "Recipe of the day picks a recipe from your favorites each day. Tap the shuffle button for another one.",
+                "Quick add opens a box to add an item to the shopping list without opening the app."
             )
         ),
         GuideSection(
