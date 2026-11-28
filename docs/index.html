@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meal Planner</title>
+<meta name="description" content="Plan your week, cook from built-in recipes and shop from one smart list. No account, no ads, works fully offline.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Meal Planner">
+<meta property="og:description" content="Plan your week, cook from built-in recipes and shop from one smart list.">
+<meta property="og:url" content="https://sandromendoza.github.io/MealPlanner/">
+<meta property="og:image" content="https://sandromendoza.github.io/MealPlanner/assets/feature-graphic.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#4B7A33">
+<link rel="icon" type="image/png" href="assets/icon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #F5F3EA;
+    --surface: #FFFFFF;
+    --text: #1F2A17;
+    --muted: #5B6150;
+    --primary: #4B7A33;
+    --on-primary: #FFFFFF;
+    --tint: #E3ECD9;
+    --border: rgba(31, 42, 23, 0.1);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14170F;
+      --surface: #1E2318;
+      --text: #E8E6DD;
+      --muted: #B8BBAE;
+      --primary: #6B9950;
+      --on-primary: #14170F;
+      --tint: #2A3020;
+      --border: rgba(232, 230, 221, 0.12);
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  a { color: var(--primary); }
+  img { max-width: 100%; display: block; }
+  .wrap { max-width: 64rem; margin: 0 auto; padding: 0 1rem; }
+  section { padding: 3.5rem 0; }
+  h1, h2, h3 { line-height: 1.2; margin: 0; }
+  h2 { font-size: clamp(1.5rem, 4vw, 2rem); margin-bottom: 0.5rem; }
+  .lead { color: var(--muted); margin: 0 0 2rem; max-width: 40rem; }
+
+  /* Hero */
+  .hero { padding: 4rem 0 3rem; text-align: center; }
+  .hero img.icon {
+    width: 112px; height: 112px; margin: 0 auto 1.25rem;
+    border-radius: 26px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  }
+  .hero h1 { font-size: clamp(2.25rem, 7vw, 3.25rem); letter-spacing: -0.02em; }
+  .hero p { font-size: 1.2rem; color: var(--muted); max-width: 32rem; margin: 0.75rem auto 2rem; }
+  .button {
+    display: inline-flex; align-items: center; gap: 0.6rem;
+    background: var(--primary); color: var(--on-primary);
+    padding: 0.85rem 1.5rem; border-radius: 999px;
+    font-weight: 600; text-decoration: none;
+  }
+  .button:hover { filter: brightness(1.08); }
+  .button svg { width: 22px; height: 22px; fill: currentColor; }
+  .badges { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-top: 1.5rem; padding: 0; list-style: none; }
+  .badges li { background: var(--tint); border-radius: 999px; padding: 0.3rem 0.85rem; font-size: 0.9rem; }
+
+  /* Screenshots */
+  .shots {
+    display: flex; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory;
+    padding: 0.5rem 0 1rem; margin: 0; list-style: none;
+  }
+  .shots li { flex: 0 0 min(60vw, 210px); scroll-snap-align: start; }
+  @media (min-width: 56rem) { .shots li { flex-basis: calc((100% - 4rem) / 5); } }
+  .shots img {
+    width: 100%; height: auto; aspect-ratio: 9 / 16; object-fit: cover;
+    border-radius: 18px; border: 1px solid var(--border);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+  }
+  .shots figcaption { text-align: center; font-size: 0.9rem; color: var(--muted); margin-top: 0.5rem; }
+
+  /* Features */
+  .features { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); }
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 1.25rem 1.5rem;
+  }
+  .card h3 { font-size: 1.1rem; margin-bottom: 0.5rem; color: var(--primary); }
+  .card ul { margin: 0; padding-left: 1.1rem; }
+  .card li { margin: 0.25rem 0; }
+
+  /* Privacy */
+  .privacy { background: var(--tint); border-radius: 20px; padding: 2rem 1.5rem; }
+  .privacy ul { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); margin: 0 0 1.5rem; padding: 0; list-style: none; }
+  .privacy li strong { display: block; }
+  .privacy li span { color: var(--muted); font-size: 0.95rem; }
+
+  footer { border-top: 1px solid var(--border); padding: 2rem 0 3rem; color: var(--muted); font-size: 0.95rem; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; justify-content: space-between; }
+  footer p { margin: 0; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <img class="icon" src="assets/icon.png" alt="" width="112" height="112">
+    <h1>Meal Planner</h1>
+    <p>Plan your week, cook from built-in recipes and shop from one smart list.</p>
+    <a class="button" href="https://play.google.com/store/apps/details?id=sandragon.inc.mealplanner">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2.5v19l10.5-9.5L4 2.5zm12 8 2.8-1.6L6.5 1.8 16 10.5zm0 3L6.5 22.2l12.3-7.1L16 13.5zm4.2-3.8-2.6-1.5-2.4 2.3 2.4 2.3 2.6-1.5c.9-.5.9-1.1 0-1.6z"/></svg>
+      Get it on Google Play
+    </a>
+    <ul class="badges">
+      <li>No account</li>
+      <li>No ads</li>
+      <li>Works offline</li>
+    </ul>
+  </div>
+</header>
+
+<main>
+  <section aria-labelledby="screens">
+    <div class="wrap">
+      <h2 id="screens">A look inside</h2>
+      <p class="lead">Recipes, your week's meals and the shopping list, all a tap apart.</p>
+      <ul class="shots">
+        <li><figure style="margin:0"><img src="assets/screenshots/03-home.webp" width="540" height="960" loading="lazy" alt="Home screen with today's meals and quick links"><figcaption>Today at a glance</figcaption></figure></li>
+        <li><figure style="margin:0"><img src="assets/screenshots/02-meal-plan-week.webp" width="540" height="960" loading="lazy" alt="Week view of the meal plan"><figcaption>Plan the week</figcaption></figure></li>
+        <li><figure style="margin:0"><img src="assets/screenshots/01-recipes.webp" width="540" height="960" loading="lazy" alt="Recipe list with photos"><figcaption>Browse recipes</figcaption></figure></li>
+        <li><figure style="margin:0"><img src="assets/screenshots/04-recipe-detail.webp" width="540" height="960" loading="lazy" alt="A recipe with its ingredients and steps"><figcaption>Cook step by step</figcaption></figure></li>
+        <li><figure style="margin:0"><img src="assets/screenshots/05-shopping.webp" width="540" height="960" loading="lazy" alt="Shopping list sorted into groups"><figcaption>Shop from one list</figcaption></figure></li>
+      </ul>
+    </div>
+  </section>
+
+  <section aria-labelledby="features">
+    <div class="wrap">
+      <h2 id="features">Everything for the week's food</h2>
+      <p class="lead">Decide what to cook, buy what you need and keep track of what you spend.</p>
+      <div class="features">
+        <div class="card">
+          <h3>Plan your week</h3>
+          <ul>
+            <li>Add breakfast, lunch, dinner and snacks to any day</li>
+            <li>Switch between a day view and a week view</li>
+            <li>Leave a note for the week</li>
+            <li>Get a reminder for each meal at the time you choose</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Cook with confidence</h3>
+          <ul>
+            <li>Built-in recipes with photos, ingredients and steps, Filipino favourites like Adobo, Sinigang and Leche Flan included</li>
+            <li>Add your own recipes with photos</li>
+            <li>Search by name or ingredient, filter and save favourites</li>
+            <li>Cook mode reads each step aloud, so your hands stay free</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Shop smarter</h3>
+          <ul>
+            <li>The shopping list fills itself from the meals you plan</li>
+            <li>Add extra items, sort them into groups and tick them off</li>
+            <li>Have the list read aloud</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Know what you spend</h3>
+          <ul>
+            <li>Add prices to your shopping items</li>
+            <li>See spending for a day, a week or any date range</li>
+            <li>Export a report as a PDF and share it</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Make it yours</h3>
+          <ul>
+            <li>Light, dark or system theme</li>
+            <li>App shortcuts to your meal plan, recipes or shopping list</li>
+            <li>Save a backup file and restore it on a new phone</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="privacy">
+    <div class="wrap">
+      <div class="privacy">
+        <h2 id="privacy">Your data stays with you</h2>
+        <p class="lead">Meal Planner keeps everything on your phone. The developer never receives your data.</p>
+        <ul>
+          <li><strong>No account</strong><span>Open the app and start planning. No sign-up.</span></li>
+          <li><strong>Fully offline</strong><span>The app never connects to the internet.</span></li>
+          <li><strong>No ads, no tracking</strong><span>No ads, no analytics and no crash reporting.</span></li>
+        </ul>
+        <a href="privacy-policy.html">Read the privacy policy</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Questions or feedback? <a href="mailto:sandragon.inc@gmail.com">sandragon.inc@gmail.com</a></p>
+    <p><a href="privacy-policy.html">Privacy policy</a></p>
+  </div>
+</footer>
+
+</body>
+</html>
