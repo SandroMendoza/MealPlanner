@@ -268,22 +268,8 @@ data class Strings(
     val spendingPdfTotalSpent: (amount: String) -> String,
     val spendingShareChooserTitle: String,
 
-    // Walkthrough shown on first launch
-    val walkthroughSkip: String,
-    val walkthroughNext: String,
-    val walkthroughGetStarted: String,
-    val walkthroughPageOf: (page: Int, total: Int) -> String,
-    val walkthroughAddMeal: WalkthroughText,
-    val walkthroughPickMeal: WalkthroughText,
-    val walkthroughRemoveMeal: WalkthroughText,
-    val walkthroughCreateRecipe: WalkthroughText,
-    val walkthroughFilterRecipes: WalkthroughText,
-    val walkthroughCheckItem: WalkthroughText,
-    val walkthroughRemoveItem: WalkthroughText,
-    val walkthroughGroupItem: WalkthroughText,
-    val walkthroughRecordPrice: WalkthroughText,
-    val walkthroughPantryStaples: WalkthroughText,
-    val walkthroughReminders: WalkthroughText,
+    // Walkthrough shown on first launch (grouped so this class stays under the JVM's 255-parameter limit)
+    val walkthrough: WalkthroughStrings,
 
     // Home-screen widgets (grouped so this class stays under the JVM's 255-parameter limit)
     val widget: WidgetStrings,
