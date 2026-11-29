@@ -167,6 +167,7 @@ data class Strings(
     val ingredientAddAndNext: String,
     val ingredientDone: String,
     val ingredientsScreen: IngredientsStrings,
+    val pantryScreen: PantryStrings,
     val instructionsSteps: String,
     val instructionsWriteAll: String,
     val instructionsWriteAllHint: String,

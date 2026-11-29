@@ -45,6 +45,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
@@ -62,6 +63,8 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -134,9 +137,19 @@ fun ShoppingListScreen(viewModel: ShoppingListViewModel = koinViewModel(), quick
         }
     }
 
+    val snackbarHostState = remember { SnackbarHostState() }
+    val putAwayMessage = uiState.putAwayCount?.let { LocalStrings.current.pantryScreen.putAwayDone(it) }
+    LaunchedEffect(putAwayMessage) {
+        if (putAwayMessage != null) {
+            snackbarHostState.showSnackbar(putAwayMessage)
+            viewModel.dismissPutAwayMessage()
+        }
+    }
+
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
-        contentWindowInsets = WindowInsets(0)
+        contentWindowInsets = WindowInsets(0),
+        snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { padding ->
         val wide = LocalWideWidth.current
         val wideLandscape = LocalWideLandscape.current
@@ -176,7 +189,7 @@ fun ShoppingListScreen(viewModel: ShoppingListViewModel = koinViewModel(), quick
                     modifier = Modifier.weight(1f),
                     header = {
                         Column(modifier = Modifier.padding(horizontal = spacing.lg, vertical = spacing.sm)) {
-                            ShoppingRangeControls(uiState, viewModel, onPickDate = { showDatePicker = true }, stacked = false)
+                            ShoppingRangeControls(uiState, viewModel, onPickDate = { showDatePicker = true }, stacked = true)
                         }
                     }
                 ) {
@@ -401,7 +414,8 @@ private fun rangeNavigation(uiState: ShoppingListUiState, viewModel: ShoppingLis
 
 /**
  * The range mode toggle, the range label with its arrows, and the range actions. [stacked] puts
- * the actions on their own row under the label, for the narrow side pane on short screens.
+ * the actions on their own row under the label, where one row is too narrow for the full range
+ * and every action: in portrait and in the narrow side pane on short screens.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -510,6 +524,11 @@ private fun RangeActions(
     }
     IconButton(onClick = { viewModel.openGroupManagement() }) {
         Icon(Icons.Filled.Folder, contentDescription = LocalStrings.current.shoppingManageGroupsCd)
+    }
+    if (uiState.checkedToPutAway.isNotEmpty()) {
+        IconButton(onClick = { viewModel.putCheckedInPantry() }) {
+            Icon(Icons.Filled.Inventory2, contentDescription = LocalStrings.current.pantryScreen.putAwayCd)
+        }
     }
     if (uiState.readAloudAvailable) {
         IconButton(onClick = { viewModel.toggleReadAloud() }) {

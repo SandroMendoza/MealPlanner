@@ -329,6 +329,30 @@ val frenchStrings = Strings(
         stapleHint = "Apparaît dans la section Produits de base de la liste de courses.",
         removeFromListCd = { name -> "Retirer $name" }
     ),
+    pantryScreen = PantryStrings(
+        title = "Garde-manger",
+        tabItems = "Dans mon garde-manger",
+        tabSuggestions = "Cuisiner avec",
+        empty = "Votre garde-manger est vide. Ajoutez ce que vous avez à la maison, ou rangez ce que vous avez acheté depuis la liste de courses.",
+        add = "Ajouter au garde-manger",
+        addFieldLabel = "Ingrédient",
+        addHint = "Touchez une suggestion, ou appuyez sur Entrée après chaque nom pour en ajouter plusieurs.",
+        alreadyInPantry = "Déjà dans votre garde-manger",
+        save = { count -> if (count == 1) "Ajouter 1 article" else "Ajouter $count articles" },
+        removeCd = { name -> "Retirer $name du garde-manger" },
+        suggestionsHint = "Des recettes à faire avec ce que vous avez. Les essentiels comme le sel et l'huile comptent comme présents.",
+        noSuggestions = "Aucune recette ne correspond encore à votre garde-manger. Ajoutez ce que vous avez pour voir des idées.",
+        missing = { names -> "Manque : $names" },
+        haveEverything = "Vous avez tout",
+        putAwayCd = "Ranger les articles cochés dans le garde-manger",
+        putAwayDone = { count ->
+            when (count) {
+                0 -> "Ces articles sont déjà dans votre garde-manger"
+                1 -> "1 article ajouté à votre garde-manger"
+                else -> "$count articles ajoutés à votre garde-manger"
+            }
+        }
+    ),
     instructionsSteps = "Étapes",
     instructionsWriteAll = "Tout écrire",
     instructionsWriteAllHint = "Une étape par ligne",
@@ -545,6 +569,14 @@ val frenchStrings = Strings(
             )
         ),
         GuideSection(
+            title = "Garde-manger",
+            items = listOf(
+                "Ouvrez Garde-manger depuis l'onglet Profil pour noter ce que vous avez à la maison.",
+                "Touchez Ajouter au garde-manger pour ajouter plusieurs ingrédients à la fois, et touchez le X d'un article une fois qu'il est terminé.",
+                "Sur la liste de courses, touchez le bouton du garde-manger pour y ranger les articles cochés.",
+                "Cuisiner avec propose des recettes qui utilisent ce que vous avez et à qui il manque deux ingrédients au plus, avec la liste de ce qui manque. Les essentiels comptent comme présents."
+            )
+        ),        GuideSection(
             title = "Dépenses",
             items = listOf(
                 "Ouvrez les rapports de dépenses depuis l'onglet Profil.",

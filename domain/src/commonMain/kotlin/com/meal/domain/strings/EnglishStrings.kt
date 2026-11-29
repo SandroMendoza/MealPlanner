@@ -322,6 +322,30 @@ val englishStrings = Strings(
         stapleHint = "Starts in the Pantry staples section of the shopping list.",
         removeFromListCd = { name -> "Remove $name" }
     ),
+    pantryScreen = PantryStrings(
+        title = "Pantry",
+        tabItems = "In my pantry",
+        tabSuggestions = "Cook from it",
+        empty = "Your pantry is empty. Add what you have at home, or put away what you bought from the shopping list.",
+        add = "Add to pantry",
+        addFieldLabel = "Ingredient",
+        addHint = "Tap a match, or press Enter after each name to add several at once.",
+        alreadyInPantry = "Already in your pantry",
+        save = { count -> if (count == 1) "Add 1 item" else "Add $count items" },
+        removeCd = { name -> "Remove $name from the pantry" },
+        suggestionsHint = "Recipes you can make with what you have. Staples such as salt and oil count as at home.",
+        noSuggestions = "No recipes match your pantry yet. Add more of what you have to see ideas.",
+        missing = { names -> "Missing: $names" },
+        haveEverything = "You have everything",
+        putAwayCd = "Put checked items in the pantry",
+        putAwayDone = { count ->
+            when (count) {
+                0 -> "Those items are already in your pantry"
+                1 -> "1 item added to your pantry"
+                else -> "$count items added to your pantry"
+            }
+        }
+    ),
     instructionsSteps = "Steps",
     instructionsWriteAll = "Write all",
     instructionsWriteAllHint = "One step per line",
@@ -537,6 +561,14 @@ val englishStrings = Strings(
             )
         ),
         GuideSection(
+            title = "Pantry",
+            items = listOf(
+                "Open Pantry from the Profile tab to keep a list of what you have at home.",
+                "Tap Add to pantry to add several ingredients at once, and tap the X on an item once it's used up.",
+                "On the shopping list, tap the pantry button to put the items you checked off into the pantry.",
+                "Cook from it shows recipes that use what you have and miss two ingredients at most, with the missing ones listed. Staples count as at home."
+            )
+        ),        GuideSection(
             title = "Spending",
             items = listOf(
                 "Open Spending reports from the Profile tab.",

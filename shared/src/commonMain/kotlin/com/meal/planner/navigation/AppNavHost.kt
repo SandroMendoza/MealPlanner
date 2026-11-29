@@ -46,6 +46,7 @@ import com.meal.planner.common.LocalCompactHeight
 import com.meal.planner.common.LocalExpandedWidth
 import com.meal.planner.home.HomeScreen
 import com.meal.planner.ingredients.IngredientsScreen
+import com.meal.planner.pantry.PantryScreen
 import com.meal.planner.profile.ProfileScreen
 import com.meal.planner.recipes.RecipeDetailScreen
 import com.meal.planner.recipes.RecipeFormScreen
@@ -262,11 +263,18 @@ fun AppNavHost(
                         onFavoritesClick = { navController.navigateToTab(Routes.RECIPES_FAVORITES) },
                         onSpendingReportsClick = { navController.navigate(Routes.SPENDING_REPORTS) },
                         onIngredientsClick = { navController.navigate(Routes.INGREDIENTS) },
+                        onPantryClick = { navController.navigate(Routes.PANTRY) },
                         onSettingsClick = { navController.navigate(Routes.SETTINGS) }
                     )
                 }
                 composable(Routes.INGREDIENTS) {
                     IngredientsScreen(onBack = { navController.popBackStack() })
+                }
+                composable(Routes.PANTRY) {
+                    PantryScreen(
+                        onBack = { navController.popBackStack() },
+                        onRecipeClick = { recipeId -> navController.navigate(Routes.recipeDetail(recipeId.toString())) }
+                    )
                 }
                 composable(Routes.SPENDING_REPORTS) {
                     SpendingReportsScreen(onBack = { navController.popBackStack() })

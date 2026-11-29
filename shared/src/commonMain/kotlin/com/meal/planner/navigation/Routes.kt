@@ -17,6 +17,7 @@ object Routes {
     const val SHOPPING_LIST = "shoppingList"
     const val SPENDING_REPORTS = "spendingReports"
     const val INGREDIENTS = "ingredients"
+    const val PANTRY = "pantry"
     const val SETTINGS = "settings"
     const val NOTIFICATION_SETTINGS = "settings/notifications"
     const val ABOUT = "settings/about"
