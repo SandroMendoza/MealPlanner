@@ -3,314 +3,790 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Meal Planner</title>
-<meta name="description" content="Plan your week, cook from built-in recipes and shop from one smart list.">
+<title>Meal Planner: plan your week, simplify your shopping</title>
+<meta name="description" content="Plan meals, discover recipes, manage groceries and track your spending, all in one place. Meal Planner for Android is coming soon to Google Play.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Meal Planner">
-<meta property="og:description" content="Plan your week, cook from built-in recipes and shop from one smart list.">
+<meta property="og:description" content="Plan your week. Simplify your shopping. Enjoy cooking.">
 <meta property="og:url" content="https://sandromendoza.github.io/MealPlanner/">
 <meta property="og:image" content="https://sandromendoza.github.io/MealPlanner/assets/feature-graphic.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#4B7A33">
+<meta name="theme-color" content="#09090B">
+<meta name="color-scheme" content="dark">
 <link rel="icon" type="image/png" href="assets/icon.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<script>document.documentElement.classList.add('js');</script>
 <style>
+  /* ---------- Tokens ---------- */
   :root {
-    color-scheme: light dark;
-    --bg: #F5F3EA;
-    --surface: #FFFFFF;
-    --text: #1F2A17;
-    --muted: #5B6150;
-    --primary: #4B7A33;
-    --on-primary: #FFFFFF;
-    --tint: #E3ECD9;
-    --border: rgba(31, 42, 23, 0.1);
+    color-scheme: dark;
+    --bg: #09090B;
+    --surface: #18181B;
+    --card: #27272A;
+    --text: #FAFAFA;
+    --muted: #A1A1AA;
+    --violet: #A78BFA;
+    --violet-strong: #8B5CF6;
+    --violet-soft: rgba(167, 139, 250, 0.14);
+    --mint: #86EFAC;
+    --mint-soft: rgba(134, 239, 172, 0.12);
+    --border: rgba(250, 250, 250, 0.08);
+    --border-strong: rgba(250, 250, 250, 0.14);
+    --on-accent: #09090B;
+
+    --r-sm: 12px;
+    --r-md: 20px;
+    --r-lg: 28px;
+    --r-pill: 999px;
+
+    --shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 20px 40px -24px rgba(0, 0, 0, 0.8);
+    --header-h: 64px;
+    --wrap: 72rem;
+    --font: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #14170F;
-      --surface: #1E2318;
-      --text: #E8E6DD;
-      --muted: #B8BBAE;
-      --primary: #6B9950;
-      --on-primary: #14170F;
-      --tint: #2A3020;
-      --border: rgba(232, 230, 221, 0.12);
-    }
+
+  /* ---------- Base ---------- */
+  *, *::before, *::after { box-sizing: border-box; }
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: calc(var(--header-h) + 16px);
   }
-  * { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; }
+  @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+  }
   body {
     margin: 0;
     background: var(--bg);
     color: var(--text);
-    font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font: 400 1rem/1.6 var(--font);
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
   }
-  a { color: var(--primary); }
-  img { max-width: 100%; display: block; }
-  .wrap { max-width: 64rem; margin: 0 auto; padding: 0 1rem; }
-  section { padding: 3.5rem 0; }
-  h1, h2, h3 { line-height: 1.2; margin: 0; }
-  h2 { font-size: clamp(1.5rem, 4vw, 2rem); margin-bottom: 0.5rem; }
-  .lead { color: var(--muted); margin: 0 0 2rem; max-width: 40rem; }
+  img { max-width: 100%; height: auto; display: block; }
+  a { color: var(--violet); text-underline-offset: 3px; }
+  a:hover { color: var(--text); }
+  :focus-visible {
+    outline: 2px solid var(--violet);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  h1, h2, h3 { margin: 0; line-height: 1.15; letter-spacing: -0.02em; font-weight: 700; }
+  p { margin: 0; }
+  .wrap { width: 100%; max-width: var(--wrap); margin: 0 auto; padding: 0 1rem; }
+  @media (min-width: 40rem) { .wrap { padding: 0 1.5rem; } }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+  }
+  .skip-link {
+    position: absolute; left: 1rem; top: -4rem; z-index: 100;
+    background: var(--violet); color: var(--on-accent);
+    padding: 0.6rem 1rem; border-radius: var(--r-sm); font-weight: 600; text-decoration: none;
+  }
+  .skip-link:focus { top: 0.75rem; }
+  .icon { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 
-  /* Hero */
-  .hero { padding: 4rem 0 3rem; text-align: center; }
-  .hero img.icon {
-    width: 112px; height: 112px; margin: 0 auto 1.25rem;
-    border-radius: 26px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  /* ---------- Sections ---------- */
+  .section { padding: 4.5rem 0; }
+  @media (min-width: 56rem) { .section { padding: 6.5rem 0; } }
+  .section-head { max-width: 40rem; margin-bottom: 2.5rem; }
+  .eyebrow {
+    display: inline-block; margin-bottom: 0.9rem;
+    font-size: 0.8rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--mint);
   }
-  .hero h1 { font-size: clamp(2.25rem, 7vw, 3.25rem); letter-spacing: -0.02em; }
-  .hero p { font-size: 1.2rem; color: var(--muted); max-width: 32rem; margin: 0.75rem auto 2rem; }
-  .button {
+  .section-head h2 { font-size: clamp(1.9rem, 5vw, 2.75rem); }
+  .section-head p { margin-top: 1rem; color: var(--muted); font-size: 1.075rem; }
+
+  /* ---------- Buttons ---------- */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.55rem;
+    min-height: 48px; padding: 0.75rem 1.4rem;
+    border-radius: var(--r-pill); border: 1px solid transparent;
+    font: 600 1rem/1.2 var(--font); text-decoration: none; cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+  }
+  .btn-primary { background: var(--violet); color: var(--on-accent); }
+  .btn-primary:hover { background: #C4B5FD; color: var(--on-accent); }
+  .btn-ghost { background: transparent; color: var(--text); border-color: var(--border-strong); }
+  .btn-ghost:hover { background: rgba(250, 250, 250, 0.06); color: var(--text); }
+  .btn-sm { min-height: 40px; padding: 0.5rem 1rem; font-size: 0.925rem; }
+  .btn .icon { width: 20px; height: 20px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .btn:hover { transform: translateY(-1px); }
+  }
+
+  /* Store badge shown while the app is not yet public on Google Play; not a link. */
+  .soon {
+    display: inline-flex; align-items: center; gap: 0.55rem;
+    min-height: 48px; padding: 0.75rem 1.4rem;
+    border-radius: var(--r-pill);
+    border: 1px solid rgba(167, 139, 250, 0.4);
+    background: var(--violet-soft); color: var(--text);
+    font-weight: 600; white-space: nowrap;
+  }
+  .soon .icon { width: 18px; height: 18px; fill: var(--violet); stroke: none; }
+  .soon-sm { min-height: 36px; padding: 0.4rem 0.9rem; font-size: 0.875rem; }
+  @media (max-width: 47.99rem) { .js .site-nav .soon { width: 100%; margin-top: 0.5rem; justify-content: center; } }
+
+  .pill {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    padding: 0.35rem 0.85rem; border-radius: var(--r-pill);
+    background: var(--mint-soft); color: var(--mint);
+    font-size: 0.85rem; font-weight: 600;
+  }
+  .pill::before {
+    content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--mint);
+  }
+
+  /* ---------- Header ---------- */
+  .site-header {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(9, 9, 11, 0.78);
+    -webkit-backdrop-filter: saturate(160%) blur(14px);
+    backdrop-filter: saturate(160%) blur(14px);
+    border-bottom: 1px solid var(--border);
+  }
+  .header-inner {
+    display: flex; align-items: center; gap: 1rem;
+    min-height: var(--header-h);
+  }
+  .brand {
     display: inline-flex; align-items: center; gap: 0.6rem;
-    background: var(--primary); color: var(--on-primary);
-    padding: 0.85rem 1.5rem; border-radius: 999px;
-    font-weight: 600; text-decoration: none;
+    color: var(--text); text-decoration: none; font-weight: 700; font-size: 1.05rem; letter-spacing: -0.01em;
+    margin-right: auto;
   }
-  .button:hover { filter: brightness(1.08); }
-  .button svg { width: 22px; height: 22px; fill: currentColor; }
+  .brand img { width: 32px; height: 32px; border-radius: 9px; }
+  .nav-toggle {
+    display: none;
+    align-items: center; justify-content: center;
+    width: 44px; height: 44px; padding: 0;
+    background: transparent; color: var(--text);
+    border: 1px solid var(--border-strong); border-radius: var(--r-sm); cursor: pointer;
+  }
+  .nav-toggle .icon-close { display: none; }
+  .nav-toggle[aria-expanded="true"] .icon-open { display: none; }
+  .nav-toggle[aria-expanded="true"] .icon-close { display: block; }
+  .site-nav ul {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.25rem;
+    margin: 0; padding: 0; list-style: none;
+  }
+  .site-nav a:not(.btn) {
+    color: var(--muted); text-decoration: none; font-size: 0.95rem; font-weight: 500;
+    padding: 0.5rem 0.1rem;
+  }
+  .site-nav a:not(.btn):hover { color: var(--text); }
 
-  /* Screenshots */
-  .shots {
-    display: flex; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory;
-    padding: 0.5rem 0 1rem; margin: 0; list-style: none;
+  /* Without JS, the links simply wrap under the brand. With JS, small screens get a menu button. */
+  @media (max-width: 47.99rem) {
+    .site-header .header-inner { flex-wrap: wrap; }
+    .js .nav-toggle { display: inline-flex; }
+    .js .site-nav {
+      display: none; width: 100%; padding: 0.5rem 0 1.25rem;
+    }
+    .js .site-nav.is-open { display: block; }
+    .js .site-nav ul { flex-direction: column; align-items: stretch; gap: 0.25rem; }
+    .js .site-nav a:not(.btn) { display: block; padding: 0.75rem 0.25rem; font-size: 1.05rem; color: var(--text); }
+    .js .site-nav .btn { width: 100%; margin-top: 0.5rem; }
   }
-  .shots li { flex: 0 0 min(60vw, 210px); scroll-snap-align: start; }
-  @media (min-width: 56rem) { .shots li { flex-basis: calc((100% - 4rem) / 5); } }
-  .shots img {
-    width: 100%; height: auto; aspect-ratio: 9 / 16; object-fit: cover;
-    border-radius: 18px; border: 1px solid var(--border);
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
-  }
-  .shots figcaption { text-align: center; font-size: 0.9rem; color: var(--muted); margin-top: 0.5rem; }
 
-  /* Features */
-  .features { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); }
+  /* ---------- Hero ---------- */
+  .hero { position: relative; padding: 2.5rem 0 4rem; overflow: hidden; }
+  .hero::before {
+    content: ""; position: absolute; inset: -20% -10% auto auto; width: 70vw; max-width: 760px; aspect-ratio: 1;
+    background: radial-gradient(closest-side, rgba(139, 92, 246, 0.22), transparent 70%);
+    pointer-events: none;
+  }
+  .hero-grid { position: relative; display: grid; gap: 3rem; align-items: center; }
+  .hero h1 {
+    margin-top: 1.25rem;
+    font-size: clamp(2.4rem, 8.5vw, 4.25rem); font-weight: 800; letter-spacing: -0.035em; line-height: 1.04;
+  }
+  .hero h1 .accent { color: var(--violet); }
+  .hero-copy > p.lead { margin-top: 1.25rem; max-width: 34rem; font-size: clamp(1.075rem, 2.4vw, 1.25rem); color: var(--muted); }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
+  .test-note { margin-top: 1.25rem; max-width: 34rem; font-size: 0.9rem; color: var(--muted); }
+  .test-note strong { color: var(--text); font-weight: 600; }
+  @media (min-width: 56rem) {
+    .hero { padding: 5rem 0 3rem; }
+    .hero-grid { grid-template-columns: 1.1fr 0.9fr; gap: 4rem; }
+  }
+
+  /* Phone frame used for every real screenshot */
+  .phone {
+    position: relative;
+    padding: 7px; border-radius: 34px;
+    background: linear-gradient(160deg, #2E2E33, #151518);
+    border: 1px solid var(--border-strong);
+    box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(0, 0, 0, 0.6);
+  }
+  .phone img { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 27px; background: #F5F3EA; }
+
+  .hero-visual { position: relative; width: min(100%, 22rem); margin: 0 auto; padding: 2rem 0; }
+  .hero-visual .phone { position: relative; z-index: 2; width: 76%; margin: 0 auto; }
+  .food {
+    position: absolute; z-index: 1; margin: 0;
+    width: 44%; aspect-ratio: 1; border-radius: var(--r-md); overflow: hidden;
+    border: 1px solid var(--border-strong); box-shadow: var(--shadow);
+  }
+  .food img { width: 100%; height: 100%; object-fit: cover; }
+  .food-1 { top: 0; left: -4%; transform: rotate(-6deg); }
+  .food-2 { bottom: 4%; right: -6%; transform: rotate(5deg); }
+  .food-3 { display: none; }
+  .hero-visual::after {
+    content: ""; position: absolute; z-index: 0; inset: 15% 10%;
+    background: radial-gradient(closest-side, rgba(167, 139, 250, 0.35), transparent);
+    filter: blur(20px);
+  }
+  @media (min-width: 56rem) {
+    .hero-visual { width: 100%; max-width: 27rem; }
+    .food { width: 40%; }
+    .food-3 { display: block; width: 30%; top: 38%; right: -10%; transform: rotate(-3deg); }
+    .food-2 { bottom: 2%; right: auto; left: -8%; }
+  }
+
+  /* ---------- Cards ---------- */
   .card {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: 16px; padding: 1.25rem 1.5rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    box-shadow: var(--shadow);
   }
-  .card h3 { font-size: 1.1rem; margin-bottom: 0.5rem; color: var(--primary); }
-  .card ul { margin: 0; padding-left: 1.1rem; }
-  .card li { margin: 0.25rem 0; }
-
-  /* Roadmap */
-  .roadmap { background: var(--tint); border-radius: 20px; padding: 2rem 1.5rem; }
-  .roadmap ol { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); margin: 0; padding: 0; list-style: none; }
-  .roadmap li { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 1.25rem 1.5rem; }
-  .roadmap .step {
-    display: inline-block; margin-bottom: 0.6rem; padding: 0.15rem 0.7rem; border-radius: 999px;
-    background: var(--primary); color: var(--on-primary); font-size: 0.8rem; font-weight: 600;
+  .card h3 { font-size: 1.15rem; letter-spacing: -0.01em; }
+  .card p { color: var(--muted); }
+  .card-icon {
+    display: inline-grid; place-items: center;
+    width: 44px; height: 44px; margin-bottom: 1.1rem;
+    border-radius: var(--r-sm); background: var(--violet-soft); color: var(--violet);
   }
-  .roadmap .then { background: var(--tint); color: var(--primary); }
-  .roadmap .later { background: transparent; color: var(--primary); border: 1px solid var(--primary); }
-  .roadmap h3 { font-size: 1.1rem; margin-bottom: 0.4rem; }
-  .roadmap li p { margin: 0; color: var(--muted); }
+  .card-icon.mint { background: var(--mint-soft); color: var(--mint); }
 
-  footer { border-top: 1px solid var(--border); padding: 2rem 0 3rem; color: var(--muted); font-size: 0.95rem; }
-  footer .wrap { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; justify-content: space-between; }
-  footer p { margin: 0; }
+  /* ---------- Product preview ---------- */
+  .preview-list {
+    display: flex; gap: 1rem; margin: 0 -1rem; padding: 0.25rem 1rem 1.25rem;
+    list-style: none; overflow-x: auto; scroll-snap-type: x mandatory;
+    scrollbar-width: thin; scrollbar-color: var(--card) transparent;
+  }
+  .preview-list > li { flex: 0 0 min(78vw, 17rem); scroll-snap-align: start; }
+  .preview-card { height: 100%; padding: 1rem 1rem 1.5rem; }
+  .preview-card .phone { margin-bottom: 1.25rem; }
+  .preview-card h3 { margin-bottom: 0.4rem; }
+  .scroll-hint { margin-top: 0.25rem; font-size: 0.875rem; color: var(--muted); }
+  @media (min-width: 60rem) {
+    .preview-list { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; margin: 0; padding: 0; overflow: visible; }
+    .scroll-hint { display: none; }
+  }
+
+  /* ---------- Feature bento ---------- */
+  .bento { display: grid; gap: 1rem; grid-template-columns: 1fr; grid-auto-flow: dense; }
+  .feature { padding: 1.6rem; display: flex; flex-direction: column; }
+  .feature h3 { margin-bottom: 0.5rem; }
+  .feature .tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 1.25rem; padding: 0; list-style: none; }
+  .feature .tags li {
+    padding: 0.3rem 0.75rem; border-radius: var(--r-pill);
+    background: var(--card); color: var(--text); font-size: 0.85rem;
+  }
+  .feature-photo { display: grid; gap: 1.25rem; }
+  .feature-photo img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: var(--r-md); }
+  .feature-lg {
+    background:
+      radial-gradient(120% 80% at 100% 0%, rgba(139, 92, 246, 0.18), transparent 60%),
+      var(--surface);
+  }
+  @media (min-width: 40rem) {
+    .bento { grid-template-columns: repeat(2, 1fr); }
+    .feature-lg, .feature-photo { grid-column: span 2; }
+  }
+  @media (min-width: 60rem) {
+    .bento { grid-template-columns: repeat(6, 1fr); gap: 1.25rem; }
+    .feature { grid-column: span 2; padding: 1.85rem; }
+    .feature-lg { grid-column: span 4; }
+    .feature-photo { grid-column: span 4; grid-template-columns: 1fr 1fr; align-items: center; }
+    .feature-photo img { aspect-ratio: 4 / 3; }
+    .feature-half { grid-column: span 3; }
+  }
+
+  /* ---------- How it works ---------- */
+  .steps { display: grid; gap: 1rem; margin: 0; padding: 0; list-style: none; counter-reset: step; }
+  .step { padding: 1.75rem; counter-increment: step; }
+  .step::before {
+    content: counter(step, decimal-leading-zero);
+    display: block; margin-bottom: 1.5rem;
+    font-size: 0.95rem; font-weight: 700; letter-spacing: 0.05em; color: var(--violet);
+  }
+  .step h3 { margin-bottom: 0.5rem; }
+  @media (min-width: 48rem) { .steps { grid-template-columns: repeat(3, 1fr); gap: 1.25rem; } }
+
+  /* ---------- Roadmap ---------- */
+  .roadmap { display: grid; gap: 1rem; }
+  .goal { padding: 1.75rem; }
+  .goal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 0.5rem; }
+  .goal-head .card-icon { margin-bottom: 0; }
+  .goal > h3 { margin: 1.1rem 0 0.4rem; font-size: 1.25rem; }
+  .status {
+    padding: 0.25rem 0.7rem; border-radius: var(--r-pill);
+    border: 1px solid var(--border-strong); color: var(--muted);
+    font-size: 0.8rem; font-weight: 600;
+  }
+  .goal ul { margin: 1.25rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.85rem; }
+  .goal li { padding-left: 1.1rem; position: relative; font-size: 0.95rem; color: var(--muted); }
+  .goal li::before {
+    content: ""; position: absolute; left: 0; top: 0.6em;
+    width: 6px; height: 6px; border-radius: 50%; background: var(--violet);
+  }
+  .goal li strong { display: block; color: var(--text); font-weight: 600; }
+  @media (min-width: 56rem) { .roadmap { grid-template-columns: repeat(2, 1fr); gap: 1.25rem; } }
+
+  /* ---------- FAQ ---------- */
+  .faq { max-width: 48rem; display: grid; gap: 0.75rem; }
+  .faq details { border-radius: var(--r-md); background: var(--surface); border: 1px solid var(--border); }
+  .faq summary {
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    padding: 1.15rem 1.35rem; cursor: pointer; list-style: none;
+    font-weight: 600; font-size: 1.05rem;
+  }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary .icon { color: var(--violet); transition: transform 0.2s ease; }
+  .faq details[open] summary .icon { transform: rotate(45deg); }
+  .faq summary:focus-visible { outline-offset: -2px; border-radius: var(--r-md); }
+  .faq .answer { padding: 0 1.35rem 1.25rem; color: var(--muted); max-width: 40rem; }
+  .faq .answer p + p { margin-top: 0.75rem; }
+
+  /* ---------- Final CTA ---------- */
+  .cta-band {
+    position: relative; overflow: hidden;
+    padding: 3rem 1.5rem; text-align: center;
+    border-radius: var(--r-lg); border: 1px solid rgba(167, 139, 250, 0.25);
+    background:
+      radial-gradient(80% 120% at 50% 0%, rgba(139, 92, 246, 0.28), transparent 70%),
+      var(--surface);
+  }
+  .cta-band h2 { font-size: clamp(1.9rem, 5vw, 2.75rem); }
+  .cta-band > p { margin: 1rem auto 0; max-width: 32rem; color: var(--muted); font-size: 1.075rem; }
+  .cta-band .hero-actions { justify-content: center; }
+  .cta-band .test-note { margin: 1.25rem auto 0; }
+  .cta-band img { width: 64px; height: 64px; margin: 0 auto 1.5rem; border-radius: 16px; }
+  @media (min-width: 48rem) { .cta-band { padding: 4.5rem 2rem; } }
+
+  /* ---------- Footer ---------- */
+  .site-footer { border-top: 1px solid var(--border); padding: 3rem 0 2.5rem; color: var(--muted); font-size: 0.95rem; }
+  .footer-grid { display: grid; gap: 2rem; }
+  .footer-brand .brand { margin-bottom: 0.6rem; }
+  .footer-links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin: 0; padding: 0; list-style: none; }
+  .footer-links a { color: var(--muted); text-decoration: none; }
+  .footer-links a:hover { color: var(--text); text-decoration: underline; }
+  .copyright { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border); font-size: 0.875rem; }
+  @media (min-width: 48rem) { .footer-grid { grid-template-columns: 1fr auto; align-items: center; } }
+
+  /* ---------- Motion ---------- */
+  @media (prefers-reduced-motion: no-preference) {
+    .js .reveal { opacity: 0; transform: translateY(14px); transition: opacity 0.6s ease, transform 0.6s ease; }
+    .js .reveal.is-visible { opacity: 1; transform: none; }
+  }
 </style>
 </head>
 <body>
 
-<header class="hero">
-  <div class="wrap">
-    <img class="icon" src="assets/icon.png" alt="" width="112" height="112">
-    <h1>Meal Planner</h1>
-    <p>Plan your week, cook from built-in recipes and shop from one smart list.</p>
-    <a class="button" href="https://play.google.com/store/apps/details?id=sandragon.inc.mealplanner">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2.5v19l10.5-9.5L4 2.5zm12 8 2.8-1.6L6.5 1.8 16 10.5zm0 3L6.5 22.2l12.3-7.1L16 13.5zm4.2-3.8-2.6-1.5-2.4 2.3 2.4 2.3 2.6-1.5c.9-.5.9-1.1 0-1.6z"/></svg>
-      Get it on Google Play
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 3.5v17a.8.8 0 0 0 1.2.7l14.3-8.5a.8.8 0 0 0 0-1.4L7.2 2.8A.8.8 0 0 0 6 3.5z"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15L6 16zM10 20.5a2 2 0 0 0 4 0"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15zM4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></symbol>
+  <symbol id="i-cart" viewBox="0 0 24 24"><path d="M3 4h2.5l2.2 10.5a1.5 1.5 0 0 0 1.5 1.2h8.4a1.5 1.5 0 0 0 1.5-1.1L21 8H6.3"/><circle cx="9.5" cy="20" r="1.3"/><circle cx="17.5" cy="20" r="1.3"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h11A2.5 2.5 0 0 1 20 7.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5v-9z"/><path d="M20 10h-4a2 2 0 0 0 0 4h4"/></symbol>
+  <symbol id="i-speaker" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></symbol>
+  <symbol id="i-archive" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="5" rx="1.5"/><path d="M5 9v9.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V9M12 12v5M9.5 14.5 12 17l2.5-2.5"/></symbol>
+  <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.2 0 1.8-.9 1.4-1.9-.5-1.2.3-2.3 1.6-2.3h1.8A3.7 3.7 0 0 0 20.5 12 8.5 8.5 0 0 0 12 3.5z"/><circle cx="7.8" cy="11" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="14.8" cy="7.8" r="1"/></symbol>
+  <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19c0-8 5-13 15-14-1 10-6 15-14 15"/><path d="M5 19l7-7"/></symbol>
+  <symbol id="i-chef" viewBox="0 0 24 24"><path d="M7 14.5a4 4 0 1 1 2.3-7.3 3.5 3.5 0 0 1 5.4 0A4 4 0 1 1 17 14.5V20H7v-5.5zM7 17h10"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="0.8"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2"/><path d="M3 19.5a6 6 0 0 1 12 0"/><path d="M15.5 5.6a3.2 3.2 0 0 1 0 5.8M17.5 14.2a6 6 0 0 1 3.5 5.3"/></symbol>
+</svg>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="./" aria-label="Meal Planner, home">
+      <img src="assets/icon.png" alt="" width="32" height="32">
+      <span>Meal Planner</span>
     </a>
+    <button class="nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false">
+      <svg class="icon icon-open" aria-hidden="true"><use href="#i-menu"/></svg>
+      <svg class="icon icon-close" aria-hidden="true"><use href="#i-close"/></svg>
+      <span class="sr-only">Menu</span>
+    </button>
+    <nav class="site-nav" id="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#how-it-works">How it works</a></li>
+        <li><a href="#roadmap">Roadmap</a></li>
+        <li><a href="#faq">FAQ</a></li>
+        <li><span class="soon soon-sm"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>Coming soon to Google Play</span></li>
+      </ul>
+    </nav>
   </div>
 </header>
 
-<main>
-  <section aria-labelledby="screens">
-    <div class="wrap">
-      <h2 id="screens">A look inside</h2>
-      <p class="lead">Recipes, your week's meals and the shopping list, all a tap apart.</p>
-      <ul class="shots">
-        <li><figure style="margin:0"><img src="assets/screenshots/03-home.webp" width="540" height="960" loading="lazy" alt="Home screen with today's meals and quick links"><figcaption>Today at a glance</figcaption></figure></li>
-        <li><figure style="margin:0"><img src="assets/screenshots/02-meal-plan-week.webp" width="540" height="960" loading="lazy" alt="Week view of the meal plan"><figcaption>Plan the week</figcaption></figure></li>
-        <li><figure style="margin:0"><img src="assets/screenshots/01-recipes.webp" width="540" height="960" loading="lazy" alt="Recipe list with photos"><figcaption>Browse recipes</figcaption></figure></li>
-        <li><figure style="margin:0"><img src="assets/screenshots/04-recipe-detail.webp" width="540" height="960" loading="lazy" alt="A recipe with its ingredients and steps"><figcaption>Cook step by step</figcaption></figure></li>
-        <li><figure style="margin:0"><img src="assets/screenshots/05-shopping.webp" width="540" height="960" loading="lazy" alt="Shopping list sorted into groups"><figcaption>Shop from one list</figcaption></figure></li>
-      </ul>
-    </div>
-  </section>
+<main id="main">
 
-  <section aria-labelledby="features">
-    <div class="wrap">
-      <h2 id="features">Everything for the week's food</h2>
-      <p class="lead">Decide what to cook, buy what you need and keep track of what you spend.</p>
-      <div class="features">
-        <div class="card">
-          <h3>Plan your week</h3>
-          <ul>
-            <li>Add breakfast, lunch, dinner and snacks to any day</li>
-            <li>Switch between a day view and a week view</li>
-            <li>Leave a note for the week</li>
-            <li>Get a reminder for each meal at the time you choose</li>
-          </ul>
+  <!-- Hero -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <span class="pill">Coming soon to Google Play</span>
+        <h1 id="hero-title">Your week. Your meals. <span class="accent">All organized.</span></h1>
+        <p class="lead">Plan meals, discover recipes, manage groceries and track your spending, all in one place.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#features">
+            Explore features
+            <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>
+          </a>
+          <a class="btn btn-ghost" href="#roadmap">See the roadmap</a>
         </div>
-        <div class="card">
-          <h3>Cook with confidence</h3>
-          <ul>
-            <li>Built-in recipes with photos, ingredients and steps, Filipino favourites like Adobo, Sinigang and Leche Flan included</li>
-            <li>Add your own recipes with photos</li>
-            <li>Search by name or ingredient, filter and save favourites</li>
-            <li>Cook mode reads each step aloud, so your hands stay free</li>
-          </ul>
+      </div>
+
+      <div class="hero-visual">
+        <div class="phone">
+          <img src="assets/screenshots/03-home.webp" width="540" height="960" fetchpriority="high"
+               alt="Meal Planner home screen showing today's plan: Beef Tapa for breakfast, Chicken Adobo for lunch, Sinigang na Baboy for dinner and Turon as a snack">
         </div>
-        <div class="card">
-          <h3>Shop smarter</h3>
-          <ul>
-            <li>The shopping list fills itself from the meals you plan</li>
-            <li>Add extra items, sort them into groups and tick them off</li>
-            <li>Have the list read aloud</li>
-          </ul>
-        </div>
-        <div class="card">
-          <h3>Know what you spend</h3>
-          <ul>
-            <li>Add prices to your shopping items</li>
-            <li>See spending for a day, a week or any date range</li>
-            <li>Export a report as a PDF and share it</li>
-          </ul>
-        </div>
-        <div class="card">
-          <h3>Make it yours</h3>
-          <ul>
-            <li>Light, dark or system theme</li>
-            <li>App shortcuts to your meal plan, recipes or shopping list</li>
-            <li>Save a backup file and restore it on a new phone</li>
-          </ul>
-        </div>
+        <figure class="food food-1"><img src="assets/food/chicken-adobo.webp" width="480" height="480" alt="Chicken adobo with rice"></figure>
+        <figure class="food food-2"><img src="assets/food/pancit-canton.webp" width="480" height="480" alt="Pancit canton with shrimp and vegetables"></figure>
+        <figure class="food food-3"><img src="assets/food/caprese-salad.webp" width="480" height="480" alt="Caprese salad with tomato, mozzarella and basil"></figure>
       </div>
     </div>
   </section>
 
-  <section aria-labelledby="roadmap">
+  <!-- Product preview -->
+  <section class="section" id="preview" aria-labelledby="preview-title">
     <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">Inside the app</span>
+        <h2 id="preview-title">Your kitchen, organized.</h2>
+        <p>From planning the week to ticking off the last item at the store, each step is a tap away.</p>
+      </div>
+      <ul class="preview-list">
+        <li class="reveal">
+          <article class="card preview-card">
+            <div class="phone"><img src="assets/screenshots/02-meal-plan-week.webp" width="540" height="960" loading="lazy" alt="Week view of the meal plan, with meals listed under each day"></div>
+            <h3>Plan the week</h3>
+            <p>See every day's breakfast, lunch, dinner and snacks at a glance.</p>
+          </article>
+        </li>
+        <li class="reveal">
+          <article class="card preview-card">
+            <div class="phone"><img src="assets/screenshots/01-recipes.webp" width="540" height="960" loading="lazy" alt="Recipe list with a photo for each recipe"></div>
+            <h3>Browse recipes</h3>
+            <p>Find something to cook by name, ingredient or category.</p>
+          </article>
+        </li>
+        <li class="reveal">
+          <article class="card preview-card">
+            <div class="phone"><img src="assets/screenshots/04-recipe-detail.webp" width="540" height="960" loading="lazy" alt="A recipe showing its photo, ingredients and steps"></div>
+            <h3>Cook step by step</h3>
+            <p>Ingredients and steps in one place, ready when you start cooking.</p>
+          </article>
+        </li>
+        <li class="reveal">
+          <article class="card preview-card">
+            <div class="phone"><img src="assets/screenshots/05-shopping.webp" width="540" height="960" loading="lazy" alt="Shopping list with items sorted into groups"></div>
+            <h3>Shop from one list</h3>
+            <p>Everything your planned meals need, sorted into groups.</p>
+          </article>
+        </li>
+      </ul>
+      <p class="scroll-hint" aria-hidden="true">Swipe to see more</p>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="section" id="features" aria-labelledby="features-title">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">Features</span>
+        <h2 id="features-title">More than a meal calendar.</h2>
+        <p>Decide what to cook, buy what you need and keep track of what you spend.</p>
+      </div>
+
+      <div class="bento">
+        <article class="card feature feature-lg reveal">
+          <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg></span>
+          <h3>Plan every meal of the week</h3>
+          <p>Add meals to any day, switch between a day view and a week view, and leave a note for the week.</p>
+          <ul class="tags" aria-label="Meal types">
+            <li>Breakfast</li><li>Lunch</li><li>Dinner</li><li>Snacks</li>
+          </ul>
+        </article>
+
+        <article class="card feature reveal">
+          <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-bell"/></svg></span>
+          <h3>Meal reminders</h3>
+          <p>Get a reminder for each meal at the time you choose.</p>
+        </article>
+
+        <article class="card feature feature-photo reveal">
+          <div>
+            <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg></span>
+            <h3>Recipes to start with, and room for yours</h3>
+            <p>Built-in recipes with photos, ingredients and steps, Filipino favourites like Adobo, Sinigang and Leche Flan included. Add your own recipes with photos too.</p>
+          </div>
+          <img src="assets/food/pancit-canton.webp" width="480" height="480" loading="lazy" alt="">
+        </article>
+
+        <article class="card feature reveal">
+          <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg></span>
+          <h3>Find it fast</h3>
+          <p>Search by name or ingredient, filter the list and save your favourites.</p>
+        </article>
+
+        <article class="card feature reveal">
+          <span class="card-icon mint"><svg class="icon" aria-hidden="true"><use href="#i-cart"/></svg></span>
+          <h3>A shopping list that fills itself</h3>
+          <p>The meals you plan add their ingredients. Add extras, sort them into groups and tick them off.</p>
+        </article>
+
+        <article class="card feature reveal">
+          <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-wallet"/></svg></span>
+          <h3>Know what you spend</h3>
+          <p>Add prices, see spending for a day, a week or any date range, and share a PDF report.</p>
+        </article>
+
+        <article class="card feature reveal">
+          <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-speaker"/></svg></span>
+          <h3>Hands-free cooking</h3>
+          <p>Cook mode reads each step aloud, and the shopping list can be read aloud too.</p>
+        </article>
+
+        <article class="card feature feature-half reveal">
+          <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-archive"/></svg></span>
+          <h3>Backup and restore</h3>
+          <p>Save a backup file and restore it on a new phone, so your recipes and plans come with you.</p>
+        </article>
+
+        <article class="card feature feature-half reveal">
+          <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-palette"/></svg></span>
+          <h3>Make it yours</h3>
+          <p>Choose a light, dark or system theme, and jump straight to your plan, recipes or shopping list with app shortcuts.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section class="section" id="how-it-works" aria-labelledby="how-title">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">How it works</span>
+        <h2 id="how-title">Three steps to a simpler week.</h2>
+      </div>
+      <ol class="steps">
+        <li class="card step reveal">
+          <h3>Choose your recipes</h3>
+          <p>Browse the built-in recipes or add your own.</p>
+        </li>
+        <li class="card step reveal">
+          <h3>Build your meal plan</h3>
+          <p>Add breakfast, lunch, dinner and snacks to the days of your week.</p>
+        </li>
+        <li class="card step reveal">
+          <h3>Shop and cook</h3>
+          <p>Shop from the list your plan fills in, then follow each recipe step by step.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- Roadmap -->
+  <section class="section" id="roadmap" aria-labelledby="roadmap-title">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">Roadmap</span>
+        <h2 id="roadmap-title">We're just getting started.</h2>
+        <p>Everything here is planned and not in the app yet. There are no dates for any of it.</p>
+      </div>
+
       <div class="roadmap">
-        <h2 id="roadmap">What's coming</h2>
-        <p class="lead">Features marked Next come first, in no fixed order. The ones marked Then follow in the order shown.</p>
-        <ol>
-          <li>
-            <span class="step">Next</span>
-            <h3>Cook from your pantry</h3>
-            <p>Get recipe ideas from the ingredients you already have at home, so less food goes to waste.</p>
-          </li>
-          <li>
-            <span class="step">Next</span>
-            <h3>Plan templates</h3>
-            <p>Save a week that worked and reuse it, or repeat last week's plan in one tap.</p>
-          </li>
-          <li>
-            <span class="step">Next</span>
-            <h3>Import from a link</h3>
-            <p>Paste a link to a recipe website and get the ingredients and steps filled in.</p>
-          </li>
-          <li>
-            <span class="step">Next</span>
-            <h3>Change the servings</h3>
-            <p>Cook a recipe for two or for six, and the shopping list amounts follow.</p>
-          </li>
-          <li>
-            <span class="step">Next</span>
-            <h3>Weekly food budget</h3>
-            <p>Set a budget for the week and see how your spending compares.</p>
-          </li>
-          <li>
-            <span class="step">Next</span>
-            <h3>Expiry dates</h3>
-            <p>Track when pantry items expire, get a reminder before they go off and see recipes that use them first.</p>
-          </li>
-          <li>
-            <span class="step">Next</span>
-            <h3>Prep-ahead reminders</h3>
-            <p>Get a nudge the night before, such as thawing the chicken for tomorrow's dinner.</p>
-          </li>
-          <li>
-            <span class="step">Next</span>
-            <h3>Diet and allergy filters</h3>
-            <p>Hide recipes that don't fit your diet or contain an ingredient you avoid.</p>
-          </li>
-          <li>
-            <span class="step">Next</span>
-            <h3>Cooking history and notes</h3>
-            <p>Mark a recipe as cooked, rate it and leave a note for next time, like "less salt".</p>
-          </li>
-          <li>
-            <span class="step">Next</span>
-            <h3>Timers in cook mode</h3>
-            <p>Tap a step's cooking time to start a timer, and hear when it's done.</p>
-          </li>
-          <li>
-            <span class="step">Next</span>
-            <h3>Price history</h3>
-            <p>See how the price of an item changes over time.</p>
-          </li>
-          <li>
-            <span class="step">Next</span>
-            <h3>Share the week's plan</h3>
-            <p>Send your plan to family or friends as an image or text.</p>
-          </li>
-          <li>
-            <span class="step then">Then</span>
-            <h3>Macros</h3>
-            <p>See calories, protein, carbs and fat for each recipe, each meal and each day of your plan.</p>
-          </li>
-          <li>
-            <span class="step then">Then</span>
-            <h3>Macro goals</h3>
-            <p>Set a daily target for calories or protein and see how each day of your plan compares.</p>
-          </li>
-          <li>
-            <span class="step then">Then</span>
-            <h3>Plan my week</h3>
-            <p>Fill a week from your favourites with some variety, within your budget and macro goals.</p>
-          </li>
-          <li>
-            <span class="step then">Then</span>
-            <h3>Household members</h3>
-            <p>Set portions and dislikes for each person, so servings and suggestions fit everyone.</p>
-          </li>
-          <li>
-            <span class="step then">Then</span>
-            <h3>Shared household list</h3>
-            <p>Share the shopping list with your household, so everyone sees and ticks off the same items.</p>
-          </li>
-          <li>
-            <span class="step then">Then</span>
-            <h3>iPhone app</h3>
-            <p>Meal Planner on iOS, with the same recipes, plans and shopping list.</p>
-          </li>
-          <li>
-            <span class="step then">Then</span>
-            <h3>Recipe community</h3>
-            <p>Post your recipes for other cooks, browse theirs and import the ones you like straight into the app.</p>
-          </li>
-          <li>
-            <span class="step then">Then</span>
-            <h3>Shopping list on your watch</h3>
-            <p>Tick off items in the store from a Wear OS watch, without taking out your phone.</p>
-          </li>
-        </ol>
+        <article class="card goal reveal">
+          <div class="goal-head">
+            <span class="card-icon mint"><svg class="icon" aria-hidden="true"><use href="#i-leaf"/></svg></span>
+            <span class="status">Planned</span>
+          </div>
+          <h3>Waste less food</h3>
+          <ul>
+            <li><strong>Cook from your pantry</strong>Get recipe ideas from the ingredients you already have at home.</li>
+            <li><strong>Expiry dates</strong>Track when pantry items expire, get a reminder before they go off and see recipes that use them first.</li>
+            <li><strong>Prep-ahead reminders</strong>Get a nudge the night before, such as thawing the chicken for tomorrow's dinner.</li>
+          </ul>
+        </article>
+
+        <article class="card goal reveal">
+          <div class="goal-head">
+            <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-chef"/></svg></span>
+            <span class="status">Planned</span>
+          </div>
+          <h3>Easier planning and cooking</h3>
+          <ul>
+            <li><strong>Import from a link</strong>Paste a link to a recipe website and get the ingredients and steps filled in.</li>
+            <li><strong>Change the servings</strong>Cook a recipe for two or for six, and the shopping list amounts follow.</li>
+            <li><strong>Plan templates</strong>Save a week that worked and reuse it, or repeat last week's plan in one tap.</li>
+            <li><strong>Timers in cook mode</strong>Tap a step's cooking time to start a timer, and hear when it's done.</li>
+            <li><strong>Cooking history and notes</strong>Mark a recipe as cooked, rate it and leave a note for next time, like "less salt".</li>
+          </ul>
+        </article>
+
+        <article class="card goal reveal">
+          <div class="goal-head">
+            <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-target"/></svg></span>
+            <span class="status">Planned</span>
+          </div>
+          <h3>Eat to your goals and budget</h3>
+          <ul>
+            <li><strong>Weekly food budget</strong>Set a budget for the week and see how your spending compares.</li>
+            <li><strong>Price history</strong>See how the price of an item changes over time.</li>
+            <li><strong>Diet and allergy filters</strong>Hide recipes that don't fit your diet or contain an ingredient you avoid.</li>
+            <li><strong>Macros</strong>See calories, protein, carbs and fat for each recipe, each meal and each day of your plan.</li>
+            <li><strong>Macro goals</strong>Set a daily target for calories or protein and see how each day of your plan compares.</li>
+            <li><strong>Plan my week</strong>Fill a week from your favourites with some variety, within your budget and macro goals.</li>
+          </ul>
+        </article>
+
+        <article class="card goal reveal">
+          <div class="goal-head">
+            <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg></span>
+            <span class="status">Planned</span>
+          </div>
+          <h3>Plan together, anywhere</h3>
+          <ul>
+            <li><strong>Share the week's plan</strong>Send your plan to family or friends as an image or text.</li>
+            <li><strong>Household members</strong>Set portions and dislikes for each person, so servings and suggestions fit everyone.</li>
+            <li><strong>Shared household list</strong>Share the shopping list, so everyone sees and ticks off the same items.</li>
+            <li><strong>Recipe community</strong>Post your recipes for other cooks, browse theirs and import the ones you like.</li>
+            <li><strong>iPhone app</strong>Meal Planner on iOS, with the same recipes, plans and shopping list.</li>
+            <li><strong>Shopping list on your watch</strong>Tick off items in the store from a Wear OS watch, without taking out your phone.</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section" id="faq" aria-labelledby="faq-title">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">FAQ</span>
+        <h2 id="faq-title">Questions, answered.</h2>
+      </div>
+      <div class="faq reveal">
+        <details>
+          <summary>Is Meal Planner free?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+          <div class="answer"><p>Yes, Meal Planner will be free to download from Google Play.</p></div>
+        </details>
+        <details>
+          <summary>When can I get it?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+          <div class="answer"><p>Meal Planner is coming soon to Google Play. There is no release date yet.</p></div>
+        </details>
+        <details>
+          <summary>Which devices are supported?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+          <div class="answer"><p>Android phones running Android 7.0 or later. An iPhone app is on the roadmap.</p></div>
+        </details>
+        <details>
+          <summary>How can I send feedback?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+          <div class="answer"><p>Email <a href="mailto:sandragon.inc@gmail.com">sandragon.inc@gmail.com</a> with questions, ideas or anything that doesn't work as expected.</p></div>
+        </details>
+        <details>
+          <summary>Where can I read the privacy policy?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+          <div class="answer"><p>It's on the <a href="privacy-policy.html">privacy policy page</a>.</p></div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- Final CTA -->
+  <section class="section" aria-labelledby="cta-title">
+    <div class="wrap">
+      <div class="cta-band reveal">
+        <img src="assets/icon.png" alt="" width="64" height="64" loading="lazy">
+        <h2 id="cta-title">Make your next week easier.</h2>
+        <p>Start planning meals, organizing recipes and simplifying grocery shopping.</p>
+        <div class="hero-actions">
+          <span class="soon"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>Coming soon to Google Play</span>
+        </div>
+        <p class="test-note">Questions or ideas until then? Email <a href="mailto:sandragon.inc@gmail.com">sandragon.inc@gmail.com</a>.</p>
       </div>
     </div>
   </section>
 </main>
 
-<footer>
+<footer class="site-footer">
   <div class="wrap">
-    <p>Questions or feedback? <a href="mailto:sandragon.inc@gmail.com">sandragon.inc@gmail.com</a></p>
-    <p><a href="privacy-policy.html">Privacy policy</a></p>
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="./">
+          <img src="assets/icon.png" alt="" width="32" height="32" loading="lazy">
+          <span>Meal Planner</span>
+        </a>
+        <p>Plan your week. Simplify your shopping. Enjoy cooking.</p>
+      </div>
+      <ul class="footer-links">
+        <li><a href="privacy-policy.html">Privacy policy</a></li>
+        <li><a href="mailto:sandragon.inc@gmail.com">Feedback</a></li>
+      </ul>
+    </div>
+    <p class="copyright">&copy; 2026 Sandragon Inc. Meal Planner is made by Sandragon Inc.</p>
   </div>
 </footer>
 
+<script>
+  (function () {
+    var toggle = document.querySelector('.nav-toggle');
+    var nav = document.getElementById('site-nav');
+
+    function setOpen(open) {
+      toggle.setAttribute('aria-expanded', String(open));
+      nav.classList.toggle('is-open', open);
+    }
+    toggle.addEventListener('click', function () {
+      setOpen(toggle.getAttribute('aria-expanded') !== 'true');
+    });
+    nav.addEventListener('click', function (e) {
+      if (e.target.closest('a')) setOpen(false);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+
+    // A link to a FAQ entry opens it.
+    function openTarget() {
+      var el = location.hash && document.getElementById(location.hash.slice(1));
+      if (el && el.tagName === 'DETAILS') el.open = true;
+    }
+    window.addEventListener('hashchange', openTarget);
+    openTarget();
+
+    var items = document.querySelectorAll('.reveal');
+    if (!('IntersectionObserver' in window)) {
+      items.forEach(function (el) { el.classList.add('is-visible'); });
+      return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    items.forEach(function (el) { io.observe(el); });
+  })();
+</script>
 </body>
 </html>
