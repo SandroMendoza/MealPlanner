@@ -5,11 +5,27 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Meal Planner Privacy Policy</title>
 <style>
-  :root { color-scheme: light dark; }
-  body { font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; max-width: 42rem; margin: 0 auto; padding: 2rem 1rem; }
-  h1 { font-size: 1.75rem; margin-bottom: 0.25rem; }
-  h2 { font-size: 1.15rem; margin-top: 1.75rem; }
-  .updated { opacity: 0.7; margin-top: 0; }
+  :root {
+    color-scheme: dark;
+    --bg: #09090B;
+    --text: #FAFAFA;
+    --body: #D4D4D8;
+    --muted: #A1A1AA;
+    --violet: #A78BFA;
+  }
+  body {
+    background: var(--bg); color: var(--body);
+    font: 16px/1.7 "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    max-width: 42rem; margin: 0 auto; padding: 2rem 1rem 4rem;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--violet); text-underline-offset: 3px; }
+  a:hover { color: var(--text); }
+  a:focus-visible { outline: 2px solid var(--violet); outline-offset: 3px; border-radius: 4px; }
+  h1, h2 { color: var(--text); letter-spacing: -0.02em; line-height: 1.2; }
+  h1 { font-size: 2rem; margin: 2rem 0 0.25rem; }
+  h2 { font-size: 1.15rem; margin-top: 2rem; }
+  .updated { color: var(--muted); margin-top: 0; }
 </style>
 </head>
 <body>
