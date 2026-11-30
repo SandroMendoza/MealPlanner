@@ -11,7 +11,8 @@ object MealSlotMapper {
         id = dto.id,
         date = dto.date,
         mealType = dto.mealType,
-        recipeId = dto.recipeId
+        recipeId = dto.recipeId,
+        servings = dto.servings
     )
 
     fun toDomain(dtos: List<MealSlotDto>): List<MealSlot> = dtos.map { toDomain(it) }

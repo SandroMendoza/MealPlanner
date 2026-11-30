@@ -1,6 +1,8 @@
 package com.meal.presentation.recipes
 
 import com.meal.domain.model.Recipe
+import com.meal.domain.model.RecipeIngredient
+import com.meal.domain.model.ServingsScaling
 import kotlinx.datetime.LocalDate
 
 data class RecipeDetailUiState(
@@ -13,8 +15,26 @@ data class RecipeDetailUiState(
     val ingredientsSpeaking: Boolean = false,
     val cookModeActive: Boolean = false,
     val cookModeStepIndex: Int = 0,
-    val cookModeSpeaking: Boolean = false
+    val cookModeSpeaking: Boolean = false,
+    /** Servings picked on this screen; null shows the recipe as written. */
+    val selectedServings: Int? = null
 ) {
+    val servings: Int
+        get() = selectedServings ?: recipe?.servings ?: ServingsScaling.MIN_SERVINGS
+
+    val isScaled: Boolean
+        get() = recipe != null && servings != recipe.servings
+
+    /** The amount of [ingredient] for the servings on screen. */
+    fun scaledQuantity(ingredient: RecipeIngredient): Double {
+        val recipe = recipe ?: return ingredient.quantity
+        return ServingsScaling.scaleQuantity(
+            ingredient.quantity,
+            ingredient.unit,
+            ServingsScaling.factor(recipe.servings, servings)
+        )
+    }
+
     val notFound: Boolean
         get() = !isLoading && recipe == null && errorMessage == null
 }

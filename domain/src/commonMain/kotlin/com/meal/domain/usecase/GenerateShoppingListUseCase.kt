@@ -21,16 +21,18 @@ class GenerateShoppingListUseCase(
     private fun aggregate(entries: List<MealPlanEntry>): List<ShoppingListItem> {
         val aggregated = linkedMapOf<String, ShoppingListItem>()
         entries.forEach { entry ->
+            val factor = entry.servingsFactor
             entry.recipe.ingredients.forEach { ingredient ->
+                val quantity = ingredient.quantity * factor
                 val key = "${ingredient.ingredient.name.lowercase().trim()}|${ingredient.unit.name}"
                 val existing = aggregated[key]
                 aggregated[key] = if (existing != null) {
-                    existing.copy(totalQuantity = (existing.totalQuantity ?: 0.0) + ingredient.quantity)
+                    existing.copy(totalQuantity = (existing.totalQuantity ?: 0.0) + quantity)
                 } else {
                     ShoppingListItem(
                         itemKey = key,
                         name = ingredient.ingredient.name.trim(),
-                        totalQuantity = ingredient.quantity,
+                        totalQuantity = quantity,
                         unit = ingredient.unit,
                         checked = false
                     )

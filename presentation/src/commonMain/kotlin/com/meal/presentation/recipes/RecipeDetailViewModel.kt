@@ -2,6 +2,7 @@ package com.meal.presentation.recipes
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.meal.domain.model.ServingsScaling
 import com.meal.domain.service.TtsSpeaker
 import com.meal.domain.strings.Strings
 import com.meal.domain.strings.englishStrings
@@ -107,11 +108,29 @@ class RecipeDetailViewModel(
             return
         }
         val recipe = _uiState.value.recipe ?: return
-        val text = recipe.ingredients.joinToString(". ") { "${formatAmount(it.quantity, it.unit, strings)} ${it.ingredient.name}" }
+        val state = _uiState.value
+        val text = recipe.ingredients.joinToString(". ") {
+            "${formatAmount(state.scaledQuantity(it), it.unit, strings)} ${it.ingredient.name}"
+        }
         _uiState.value = _uiState.value.copy(ingredientsSpeaking = true)
         ttsSpeaker.speak(text) {
             _uiState.value = _uiState.value.copy(ingredientsSpeaking = false)
         }
+    }
+
+    fun increaseServings() = changeServings(1)
+
+    fun decreaseServings() = changeServings(-1)
+
+    private fun changeServings(delta: Int) {
+        val state = _uiState.value
+        if (state.recipe == null) return
+        val servings = (state.servings + delta).coerceIn(ServingsScaling.MIN_SERVINGS, ServingsScaling.MAX_SERVINGS)
+        _uiState.value = state.copy(selectedServings = servings)
+    }
+
+    fun resetServings() {
+        _uiState.value = _uiState.value.copy(selectedServings = null)
     }
 
     fun startCookMode() {

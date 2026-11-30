@@ -8,6 +8,7 @@ CREATE TABLE ShoppingListItemEntity (
     checked INTEGER NOT NULL DEFAULT 0,
     removed INTEGER NOT NULL DEFAULT 0,
     price REAL,
+    generatedQuantity REAL,
     PRIMARY KEY (itemKey, rangeStart, rangeEnd)
 );
 
@@ -26,8 +27,13 @@ WHERE removed = 0
   AND rangeEnd >= :rangeStart;
 
 insertItem:
-INSERT INTO ShoppingListItemEntity(itemKey, rangeStart, rangeEnd, name, quantity, unit, checked, removed)
-VALUES (?, ?, ?, ?, ?, ?, ?, 0);
+INSERT INTO ShoppingListItemEntity(itemKey, rangeStart, rangeEnd, name, quantity, unit, checked, removed, generatedQuantity)
+VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?);
+
+updateGeneratedQuantity:
+UPDATE ShoppingListItemEntity SET quantity = :quantity, generatedQuantity = :quantity
+WHERE itemKey = :itemKey AND rangeStart = :rangeStart AND rangeEnd = :rangeEnd
+  AND generatedQuantity IS NOT NULL AND quantity IS generatedQuantity;
 
 selectActiveItemByName:
 SELECT itemKey FROM ShoppingListItemEntity

@@ -7,6 +7,7 @@ import com.meal.domain.usecase.GetSettingsUseCase
 import com.meal.domain.usecase.GetWeekNoteUseCase
 import com.meal.domain.usecase.GetWeeklyMealPlanUseCase
 import com.meal.domain.usecase.RemoveMealSlotUseCase
+import com.meal.domain.usecase.SetMealServingsUseCase
 import com.meal.domain.usecase.UpdateWeekNoteUseCase
 import com.meal.presentation.common.currentWeekSunday
 import com.meal.presentation.common.today
@@ -56,7 +57,8 @@ class MealCalendarViewModelTest {
         RemoveMealSlotUseCase(mealPlan),
         GetSettingsUseCase(settings),
         GetWeekNoteUseCase(notes),
-        UpdateWeekNoteUseCase(notes)
+        UpdateWeekNoteUseCase(notes),
+        SetMealServingsUseCase(mealPlan)
     )
 
     @Test
@@ -261,5 +263,32 @@ class MealCalendarViewModelTest {
         notes.notes.value = mapOf(sunday to "Buy ban")
 
         assertEquals("Buy bananas", vm.state.value.weekNote)
+    }
+
+    @Test
+    fun changingAMealsServingsSavesThem() {
+        val tomorrow = today().plus(1, DateTimeUnit.DAY)
+        val planned = slot(tomorrow, MealType.DINNER, dish)
+        mealPlan.slots.value = listOf(planned)
+        val vm = viewModel()
+
+        vm.requestServings(MealPlanEntry(planned.id, tomorrow, MealType.DINNER, dish))
+        vm.confirmServings(6)
+
+        assertNull(vm.state.value.entryEditingServings)
+        assertEquals(6, mealPlan.slots.value.single().servings)
+    }
+
+    @Test
+    fun pickingTheRecipesOwnServingsClearsTheOverride() {
+        val tomorrow = today().plus(1, DateTimeUnit.DAY)
+        val planned = slot(tomorrow, MealType.DINNER, dish).copy(servings = 6)
+        mealPlan.slots.value = listOf(planned)
+        val vm = viewModel()
+
+        vm.requestServings(MealPlanEntry(planned.id, tomorrow, MealType.DINNER, dish, servings = 6))
+        vm.confirmServings(dish.servings)
+
+        assertNull(mealPlan.slots.value.single().servings)
     }
 }

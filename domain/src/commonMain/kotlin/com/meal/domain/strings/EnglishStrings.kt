@@ -361,6 +361,18 @@ val englishStrings = Strings(
         reminderBody = { names -> "Use $names by tomorrow." },
         reminderSetting = "Expiring pantry items"
     ),
+    servings = ServingsStrings(
+        fewerCd = "Fewer servings",
+        moreCd = "More servings",
+        scaledFrom = { count -> if (count == 1) "Amounts scaled from 1 serving" else "Amounts scaled from $count servings" },
+        reset = "Reset",
+        mealMenuItem = "Change servings",
+        mealDialogTitle = "Servings for this meal",
+        mealDialogBody = { count ->
+            val recipe = if (count == 1) "1 serving" else "$count servings"
+            "The recipe makes $recipe. The shopping list follows the number you pick."
+        }
+    ),
     prepAhead = PrepAheadStrings(
         title = "Prep ahead",
         fieldLabel = "Prep ahead (optional)",

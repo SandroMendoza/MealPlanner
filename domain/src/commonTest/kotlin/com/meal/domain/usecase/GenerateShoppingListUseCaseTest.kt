@@ -132,4 +132,19 @@ class GenerateShoppingListUseCaseTest {
 
         assertEquals(stored, useCase.execute(weekStart, weekEnd).first())
     }
+
+    @Test
+    fun scalesEachMealToItsOwnServings() = runTest {
+        val adobo = recipe(name = "Adobo", ingredients = listOf(ingredient("Garlic", 2.0, MeasurementUnit.PIECE)))
+        recipes.recipes.value = listOf(adobo)
+        mealPlan.slots.value = listOf(
+            MealSlot(Uuid.random(), weekStart, MealType.DINNER, adobo.id, servings = 8),
+            MealSlot(Uuid.random(), weekEnd, MealType.DINNER, adobo.id)
+        )
+
+        val items = syncedItems()
+
+        // The recipe serves 4: 8 servings need 4 cloves, the unchanged meal 2.
+        assertEquals(6.0, items.single().totalQuantity)
+    }
 }

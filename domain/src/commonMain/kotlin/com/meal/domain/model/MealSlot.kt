@@ -10,5 +10,7 @@ data class MealSlot(
     val id: Uuid,
     val date: LocalDate,
     val mealType: MealType,
-    val recipeId: Uuid
+    val recipeId: Uuid,
+    /** People this meal is cooked for; null means the recipe's own servings. */
+    val servings: Int? = null
 )

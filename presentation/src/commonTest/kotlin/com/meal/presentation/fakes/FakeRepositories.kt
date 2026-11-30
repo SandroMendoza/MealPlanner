@@ -92,6 +92,10 @@ class FakeMealPlanRepository(initial: List<MealSlot> = emptyList()) : MealPlanRe
         slots.value = slots.value.map { if (it.id == slotId) it.copy(recipeId = recipeId) else it }
     }
 
+    override suspend fun setMealSlotServings(slotId: Uuid, servings: Int?) {
+        slots.value = slots.value.map { if (it.id == slotId) it.copy(servings = servings) else it }
+    }
+
     override suspend fun removeMealSlot(slotId: Uuid) {
         removedSlots += slotId
         slots.value = slots.value.filterNot { it.id == slotId }

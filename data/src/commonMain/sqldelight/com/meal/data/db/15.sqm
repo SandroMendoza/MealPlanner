@@ -1,0 +1,2 @@
+ALTER TABLE MealSlotEntity ADD COLUMN servings INTEGER;
+ALTER TABLE ShoppingListItemEntity ADD COLUMN generatedQuantity REAL;

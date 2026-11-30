@@ -69,6 +69,19 @@ class MealPlanRepositoryImplTest {
     }
 
     @Test
+    fun servingsStartUnsetAndCanBeSetAndCleared() = runTest {
+        repository.addRecipeToSlot(weekStart, MealType.DINNER, Uuid.random())
+        val slot = repository.getMealSlotsForWeek(weekStart, weekEnd).first().single()
+        assertEquals(null, slot.servings)
+
+        repository.setMealSlotServings(slot.id, 6)
+        assertEquals(6, repository.getMealSlotsForWeek(weekStart, weekEnd).first().single().servings)
+
+        repository.setMealSlotServings(slot.id, null)
+        assertEquals(null, repository.getMealSlotsForWeek(weekStart, weekEnd).first().single().servings)
+    }
+
+    @Test
     fun replaceSwapsTheRecipeAndKeepsTheSlot() = runTest {
         repository.addRecipeToSlot(weekStart, MealType.LUNCH, Uuid.random())
         val slot = repository.getMealSlotsForWeek(weekStart, weekEnd).first().single()

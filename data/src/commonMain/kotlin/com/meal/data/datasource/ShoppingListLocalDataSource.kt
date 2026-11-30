@@ -59,7 +59,21 @@ class ShoppingListLocalDataSource(
     suspend fun syncGenerated(rangeStart: LocalDate, rangeEnd: LocalDate, required: List<ShoppingListItem>) =
         withContext(ioDispatcher) {
             val existingKeys = queries.selectKeysForRange(rangeStart.toString(), rangeEnd.toString()).executeAsList().toSet()
-            val missing = required.filter { it.itemKey !in existingKeys }
+            val (present, missing) = required.partition { it.itemKey in existingKeys }
+            // A generated row follows the meal plan (meals added, servings changed) until the
+            // user edits its amount; after that the amount they set stays.
+            if (present.isNotEmpty()) {
+                database.transaction {
+                    present.forEach { item ->
+                        queries.updateGeneratedQuantity(
+                            quantity = item.totalQuantity,
+                            itemKey = item.itemKey,
+                            rangeStart = rangeStart.toString(),
+                            rangeEnd = rangeEnd.toString()
+                        )
+                    }
+                }
+            }
             if (missing.isNotEmpty()) {
                 // A day view and a week view that cover the same calendar days generate separate rows
                 // (one per distinct range). Carry over checked/price from an overlapping range so
@@ -79,7 +93,8 @@ class ShoppingListLocalDataSource(
                             name = item.name,
                             quantity = item.totalQuantity,
                             unit = item.unit?.name,
-                            checked = if (item.itemKey in checkedKeys) 1 else 0
+                            checked = if (item.itemKey in checkedKeys) 1 else 0,
+                            generatedQuantity = item.totalQuantity
                         )
                         priceByKey[item.itemKey]?.let { price ->
                             queries.setItemPrice(
@@ -129,15 +144,16 @@ class ShoppingListLocalDataSource(
                         name = item.name,
                         quantity = item.totalQuantity,
                         unit = item.unit?.name,
-                        checked = 0
+                        checked = 0,
+                        generatedQuantity = null
                     )
                     item.itemKey
                 }
             }
         }
 
-    // Generated rows are only ever inserted when missing, so an edited amount stays for this
-    // range even when the list is regenerated from the meal plan.
+    // An edited amount no longer matches the row's generated amount, so regenerating the list
+    // from the meal plan leaves it as the user set it.
     suspend fun setQuantityAndUnit(itemKey: String, rangeStart: LocalDate, rangeEnd: LocalDate, quantity: Double?, unit: MeasurementUnit?) =
         withContext(ioDispatcher) {
             queries.setQuantityAndUnit(

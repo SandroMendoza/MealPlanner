@@ -12,6 +12,7 @@ interface MealPlanRepository {
     fun getMealSlotsForWeek(weekStart: LocalDate, weekEnd: LocalDate): Flow<List<MealSlot>>
     suspend fun addRecipeToSlot(date: LocalDate, mealType: MealType, recipeId: Uuid)
     suspend fun replaceRecipeInSlot(slotId: Uuid, recipeId: Uuid)
+    suspend fun setMealSlotServings(slotId: Uuid, servings: Int?)
     suspend fun removeMealSlot(slotId: Uuid)
     suspend fun getFutureSlotDatesForRecipe(recipeId: Uuid): List<LocalDate>
     suspend fun removeSlotsForRecipeOnOrAfter(recipeId: Uuid)
