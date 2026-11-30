@@ -335,6 +335,7 @@ val spanishStrings = Strings(
     servings = englishStrings.servings,
     cookLog = englishStrings.cookLog,
     weekTemplates = englishStrings.weekTemplates,
+    cookTimers = englishStrings.cookTimers,
     instructionsSteps = "Pasos",
     instructionsWriteAll = "Escribir todo",
     instructionsWriteAllHint = "Un paso por línea",

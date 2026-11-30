@@ -418,6 +418,21 @@ val englishStrings = Strings(
         nothingAdded = "No meals to add",
         templateSaved = { name -> "Saved \"$name\"" }
     ),
+    cookTimers = CookTimerStrings(
+        startCd = { duration -> "Start a $duration timer" },
+        stepLabel = { step, duration -> "Step $step · $duration" },
+        title = "Timers",
+        pauseCd = "Pause timer",
+        resumeCd = "Resume timer",
+        cancelCd = "Cancel timer",
+        paused = "Paused",
+        done = "Done",
+        dismiss = "Dismiss",
+        channelName = "Cooking timers",
+        doneChannelName = "Finished cooking timers",
+        runningTitle = { count -> if (count == 1) "1 timer" else "$count timers" },
+        doneTitle = "Timer done"
+    ),
     prepAhead = PrepAheadStrings(
         title = "Prep ahead",
         fieldLabel = "Prep ahead (optional)",
