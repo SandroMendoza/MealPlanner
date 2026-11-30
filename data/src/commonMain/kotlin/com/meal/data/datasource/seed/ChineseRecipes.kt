@@ -181,6 +181,7 @@ internal fun chineseRecipes(): List<RecipeDto> = listOf(
         image = "char_siu",
         mealTypes = setOf(MealType.LUNCH, MealType.DINNER, MealType.SNACK),
         description = "Cantonese roast pork with a sticky, sweet and savoury honey glaze.",
+        prepAhead = "Marinate the pork the day before so it can sit in the fridge overnight.",
         categories = setOf(MAIN_DISH, SIDE_DISH),
         minutes = 320, servings = 6,
         ingredients = listOf(

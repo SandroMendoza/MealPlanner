@@ -23,6 +23,7 @@ internal fun recipe(
     servings: Int,
     ingredients: List<RecipeIngredient>,
     steps: List<String>,
+    prepAhead: String? = null,
 ) = RecipeDto(
     id = Uuid.random(),
     name = name,
@@ -34,6 +35,7 @@ internal fun recipe(
     imageUrl = "$BUNDLED_IMAGE_PREFIX$image.webp",
     ingredients = ingredients,
     instructions = steps.mapIndexed { index, step -> Instruction(index + 1, step) },
+    prepAhead = prepAhead,
 )
 
 @OptIn(ExperimentalUuidApi::class)

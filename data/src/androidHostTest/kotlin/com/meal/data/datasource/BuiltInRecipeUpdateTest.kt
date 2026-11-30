@@ -1,5 +1,7 @@
 package com.meal.data.datasource
 
+import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
+import com.meal.data.db.MealPlannerDatabase
 import com.meal.data.inMemoryDatabase
 import com.meal.data.model.RecipeDto
 import com.meal.data.repository.RecipeRepositoryImpl
@@ -25,9 +27,10 @@ class BuiltInRecipeUpdateTest {
 
     private var adoboMinutes = 60
     private var adoboSteps = listOf("Marinate", "Simmer")
+    private var adoboPrepAhead: String? = null
 
     private fun builtIns(): List<RecipeDto> = listOf(
-        builtIn("Chicken Adobo", "adobo", adoboMinutes, adoboSteps),
+        builtIn("Chicken Adobo", "adobo", adoboMinutes, adoboSteps).copy(prepAhead = adoboPrepAhead),
         builtIn("Pancit Canton", "pancit", 30, listOf("Boil", "Fry")),
     )
 
@@ -66,6 +69,65 @@ class BuiltInRecipeUpdateTest {
         assertEquals(75, after.preparationTimeMinutes)
         assertEquals(listOf("Marinate", "Sear", "Simmer"), after.instructions.map { it.description })
         assertEquals(listOf("Garlic"), after.ingredients.map { it.ingredient.name })
+    }
+
+    @Test
+    fun aPrepNoteAddedToABuiltInRecipeReachesTheStoredRecipe() = runTest {
+        val before = recipeNamed("Chicken Adobo")
+        assertEquals(null, before.prepAhead)
+
+        adoboPrepAhead = "Marinate the chicken overnight."
+        val after = recipeNamed("Chicken Adobo")
+
+        assertEquals(before.id, after.id)
+        assertEquals("Marinate the chicken overnight.", after.prepAhead)
+    }
+
+    @Test
+    fun twoStoredCopiesOfABuiltInRecipeAreBothUpdated() = runTest {
+        val original = recipeNamed("Chicken Adobo")
+        val copyId = Uuid.random().toString()
+        database.recipeQueries.insertRecipe(
+            copyId, original.name, null, "MAIN_DISH", 60, 4, original.imageUrl, 0, null,
+            database.recipeQueries.selectRecipeById(original.id.toString()).executeAsOne().builtInFingerprint, null
+        )
+
+        adoboPrepAhead = "Marinate the chicken overnight."
+        val copies = repository.getAllRecipes().first().filter { it.name == "Chicken Adobo" }
+
+        assertEquals(2, copies.size)
+        assertTrue(copies.all { it.prepAhead == "Marinate the chicken overnight." && it.ingredients.size == 1 })
+    }
+
+    @Test
+    fun aRecipeWithoutAPrepNoteKeepsItsFingerprint() {
+        val adobo = builtIn("Chicken Adobo", "adobo", 60, listOf("Marinate", "Simmer"))
+
+        assertEquals(builtInFingerprint(adobo), builtInFingerprint(adobo.copy(prepAhead = null)))
+        assertTrue(builtInFingerprint(adobo) != builtInFingerprint(adobo.copy(prepAhead = "Marinate overnight.")))
+    }
+
+    @Test
+    fun aUsersOwnPrepNoteIsKeptAcrossBuiltInUpdates() = runTest {
+        val seeded = recipeNamed("Chicken Adobo")
+        repository.updateRecipe(seeded.copy(prepAhead = "Thaw the chicken in the fridge."))
+
+        adoboPrepAhead = "Marinate the chicken overnight."
+
+        assertEquals("Thaw the chicken in the fridge.", recipeNamed("Chicken Adobo").prepAhead)
+    }
+
+    @Test
+    fun migration14AddsAnEmptyPrepNoteColumn() {
+        val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
+        driver.execute(null, "CREATE TABLE RecipeEntity (id TEXT NOT NULL PRIMARY KEY, name TEXT NOT NULL, description TEXT, category TEXT NOT NULL, preparationTimeMinutes INTEGER NOT NULL, servings INTEGER NOT NULL, imageUrl TEXT, isDeleted INTEGER NOT NULL DEFAULT 0, isFavorite INTEGER NOT NULL DEFAULT 0, isUserCreated INTEGER NOT NULL DEFAULT 1, cuisine TEXT, builtInFingerprint TEXT)", 0)
+        driver.execute(null, "INSERT INTO RecipeEntity(id, name, category, preparationTimeMinutes, servings) VALUES ('r', 'Adobo', 'MAIN_DISH', 60, 4)", 0)
+
+        MealPlannerDatabase.Schema.migrate(driver, 14, 15)
+
+        val row = MealPlannerDatabase(driver).recipeQueries.selectRecipeById("r").executeAsOne()
+        assertEquals("Adobo", row.name)
+        assertEquals(null, row.prepAhead)
     }
 
     @Test

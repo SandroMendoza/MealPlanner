@@ -13,6 +13,10 @@ import androidx.core.content.ContextCompat
 import com.meal.domain.model.DailyReminderKind
 import com.meal.domain.model.MealReminderMessage
 import com.meal.domain.model.pantryExpiryMessage
+import com.meal.domain.model.prepAheadMessage
+import com.meal.domain.usecase.GetWeeklyMealPlanUseCase
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.plus
 import com.meal.domain.repository.DailyReminderRepository
 import com.meal.domain.repository.PantryRepository
 import com.meal.domain.repository.SettingsRepository
@@ -42,6 +46,10 @@ class DailyReminderReceiver : BroadcastReceiver() {
                 val message = when (kind) {
                     DailyReminderKind.PANTRY_EXPIRY ->
                         pantryExpiryMessage(strings, koin.get<PantryRepository>().getPantryItems().first(), today())
+                    DailyReminderKind.PREP_AHEAD -> {
+                        val tomorrow = today().plus(1, DateTimeUnit.DAY)
+                        prepAheadMessage(strings, koin.get<GetWeeklyMealPlanUseCase>().execute(tomorrow, tomorrow).first())
+                    }
                 }
                 message?.let { showNotification(context, kind, it) }
 
@@ -72,6 +80,7 @@ class DailyReminderReceiver : BroadcastReceiver() {
     private fun openIntent(context: Context, kind: DailyReminderKind): PendingIntent {
         val route = when (kind) {
             DailyReminderKind.PANTRY_EXPIRY -> Routes.PANTRY
+            DailyReminderKind.PREP_AHEAD -> Routes.CALENDAR
         }
         val intent = Intent(Intent.ACTION_VIEW, Uri.parse("mealplanner://open/$route"))
             .setPackage(context.packageName)

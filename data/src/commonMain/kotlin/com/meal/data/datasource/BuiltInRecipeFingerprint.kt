@@ -6,7 +6,7 @@ internal const val LEGACY_BUILT_IN_FINGERPRINT = "legacy"
 
 /**
  * A stable fingerprint of the built-in recipe content that updates replace: description,
- * categories, time, servings, cuisines, meal types, ingredients and steps. Name and photo are
+ * categories, time, servings, cuisines, meal types, ingredients, steps and prep note. Name and photo are
  * left out because they identify which row a built-in recipe belongs to.
  */
 internal fun builtInFingerprint(recipe: RecipeDto): String = fnv1a64(
@@ -24,6 +24,9 @@ internal fun builtInFingerprint(recipe: RecipeDto): String = fnv1a64(
         }
         append('\u0000')
         recipe.instructions.sortedBy { it.stepNumber }.forEach { append(it.description).append('\n') }
+        // Appended only when set: a recipe without a prep note fingerprints the same as its
+        // other content alone, so stored built-in rows that match it aren't rewritten.
+        recipe.prepAhead?.let { append('\u0000').append(it) }
     }
 )
 

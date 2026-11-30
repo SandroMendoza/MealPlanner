@@ -58,7 +58,7 @@ class NotificationSettingsViewModelTest {
         vm.setDailyTime(DailyReminderKind.PANTRY_EXPIRY, LocalTime(7, 30))
         vm.setDailyEnabled(DailyReminderKind.PANTRY_EXPIRY, false)
 
-        val stored = dailyRepository.reminders.value.single()
+        val stored = dailyRepository.reminders.value.single { it.kind == DailyReminderKind.PANTRY_EXPIRY }
         assertEquals(LocalTime(7, 30), stored.time)
         assertFalse(stored.enabled)
         assertEquals(listOf(true, false), dailyScheduler.scheduled.map { it.enabled })
