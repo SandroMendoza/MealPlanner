@@ -7,6 +7,7 @@ import com.meal.domain.usecase.AddToPantryUseCase
 import com.meal.domain.usecase.GetAllIngredientsUseCase
 import com.meal.domain.usecase.GetPantryItemsUseCase
 import com.meal.domain.usecase.RemoveFromPantryUseCase
+import com.meal.domain.usecase.SetPantryExpiryUseCase
 import com.meal.domain.usecase.SuggestPantryRecipesUseCase
 import com.meal.presentation.fakes.FakeIngredientRepository
 import com.meal.presentation.fakes.FakePantryRepository
@@ -48,8 +49,35 @@ class PantryViewModelTest {
         GetAllIngredientsUseCase(ingredients),
         AddToPantryUseCase(pantry),
         RemoveFromPantryUseCase(pantry),
+        SetPantryExpiryUseCase(pantry),
         clock = { today }
     )
+
+    @Test
+    fun itemsExpiringSoonOrExpiredMoveToUseSoonAndRecipesUsingThemComeFirst() {
+        val spinach = PantryItem(Ingredient(Uuid.random(), "Spinach", IngredientCategory.VEGETABLE), today)
+        val milk = PantryItem(Ingredient(Uuid.random(), "Milk", IngredientCategory.DAIRY_AND_EGGS), today)
+        val eggs = PantryItem(Ingredient(Uuid.random(), "Eggs", IngredientCategory.DAIRY_AND_EGGS), today, expiresOn = LocalDate(2026, 11, 28))
+        pantry.items.value = listOf(spinach, milk, eggs)
+        recipes.recipes.value = listOf(
+            recipe(name = "Milk Tea", ingredients = listOf(ingredientLine("Milk", 1.0))),
+            recipe(name = "Spinach Soup", ingredients = listOf(ingredientLine("Spinach", 1.0)))
+        )
+        val vm = viewModel()
+
+        vm.setExpiry(spinach.ingredient.id, LocalDate(2026, 12, 1))
+
+        val useSoon = vm.state.value.sections.first()
+        assertTrue(useSoon.isUseSoon)
+        assertEquals(listOf("Eggs", "Spinach"), useSoon.items.map { it.ingredient.name })
+        assertEquals(listOf("Milk"), vm.state.value.sections.drop(1).flatMap { it.items }.map { it.ingredient.name })
+        assertEquals(listOf("Spinach Soup", "Milk Tea"), vm.state.value.suggestions.map { it.recipe.name })
+        assertEquals(listOf("Spinach"), vm.state.value.suggestions.first().useSoon.map { it.name })
+
+        vm.setExpiry(spinach.ingredient.id, null)
+
+        assertEquals(listOf("Eggs"), vm.state.value.sections.first().items.map { it.ingredient.name })
+    }
 
     @Test
     fun groupsItemsByCategoryWithUncategorisedFirst() {

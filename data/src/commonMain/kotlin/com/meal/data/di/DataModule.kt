@@ -7,6 +7,9 @@ import com.meal.data.datasource.MealReminderLocalDataSource
 import com.meal.data.datasource.MealSlotLocalDataSource
 import com.meal.data.datasource.OnboardingLocalDataSource
 import com.meal.data.datasource.PantryLocalDataSource
+import com.meal.data.datasource.DailyReminderLocalDataSource
+import com.meal.data.repository.DailyReminderRepositoryImpl
+import com.meal.domain.repository.DailyReminderRepository
 import com.meal.data.datasource.RecipeLocalDataSource
 import com.meal.data.datasource.SettingsLocalDataSource
 import com.meal.data.datasource.ShoppingGroupLocalDataSource
@@ -54,6 +57,7 @@ val dataModule = module {
     single { WeekNoteLocalDataSource(get()) }
     single { OnboardingLocalDataSource(get()) }
     single { PantryLocalDataSource(get()) }
+    single { DailyReminderLocalDataSource(get()) }
 
     single <RecipeRepository> {
         RecipeRepositoryImpl(
@@ -70,4 +74,5 @@ val dataModule = module {
     single <WeekNoteRepository> { WeekNoteRepositoryImpl(get()) }
     single <OnboardingRepository> { OnboardingRepositoryImpl(get()) }
     single <PantryRepository> { PantryRepositoryImpl(get()) }
+    single <DailyReminderRepository> { DailyReminderRepositoryImpl(get()) }
 }

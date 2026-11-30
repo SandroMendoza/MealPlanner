@@ -25,4 +25,8 @@ class FakePantryRepository(initial: List<PantryItem> = emptyList()) : PantryRepo
     override suspend fun removeItem(ingredientId: Uuid) {
         items.value = items.value.filterNot { it.ingredient.id == ingredientId }
     }
+
+    override suspend fun setExpiry(ingredientId: Uuid, expiresOn: LocalDate?) {
+        items.value = items.value.map { if (it.ingredient.id == ingredientId) it.copy(expiresOn = expiresOn) else it }
+    }
 }

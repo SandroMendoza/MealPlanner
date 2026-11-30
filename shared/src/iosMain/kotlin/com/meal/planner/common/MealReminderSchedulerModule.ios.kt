@@ -1,6 +1,8 @@
 package com.meal.planner.common
 
+import com.meal.domain.model.DailyReminder
 import com.meal.domain.model.MealReminder
+import com.meal.domain.service.DailyReminderScheduler
 import com.meal.domain.model.enums.MealType
 import com.meal.domain.service.ReminderScheduler
 import org.koin.core.module.Module
@@ -15,6 +17,12 @@ private class NoopReminderScheduler : ReminderScheduler {
     override fun rescheduleAll(reminders: List<MealReminder>) {}
 }
 
+private class NoopDailyReminderScheduler : DailyReminderScheduler {
+    override fun schedule(reminder: DailyReminder) {}
+    override fun rescheduleAll(reminders: List<DailyReminder>) {}
+}
+
 actual val mealReminderSchedulerModule: Module = module {
     single<ReminderScheduler> { NoopReminderScheduler() }
+    single<DailyReminderScheduler> { NoopDailyReminderScheduler() }
 }

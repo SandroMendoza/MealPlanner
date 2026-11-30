@@ -64,6 +64,10 @@ class PantryLocalDataSource(
         withContext(ioDispatcher) { queries.deletePantryItem(ingredientId.toString()) }
     }
 
+    suspend fun setExpiry(ingredientId: Uuid, expiresOn: LocalDate?) {
+        withContext(ioDispatcher) { queries.setExpiresOn(expiresOn = expiresOn?.toString(), ingredientId = ingredientId.toString()) }
+    }
+
     /**
      * Finds the ingredient named [typed], or adds it spelled and categorised like its catalogue
      * entry when the name or one of its aliases is in the catalogue.

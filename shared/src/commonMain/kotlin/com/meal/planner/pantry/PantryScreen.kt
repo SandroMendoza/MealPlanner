@@ -1,6 +1,19 @@
 package com.meal.planner.pantry
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.material.icons.filled.CalendarMonth
+import com.meal.domain.model.ExpiryStatus
+import com.meal.domain.model.daysUntilExpiry
+import com.meal.domain.model.expiryStatus
+import com.meal.planner.common.canPostNotifications
+import com.meal.planner.common.rememberNotificationPermissionRequester
+import com.meal.planner.components.MealDatePickerDialog
+import kotlinx.datetime.DatePeriod
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.plus
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -85,6 +98,11 @@ fun PantryScreen(
     val strings = LocalStrings.current.pantryScreen
     val uiState by viewModel.state.collectAsStateWithLifecycle()
     var showAddSheet by remember { mutableStateOf(false) }
+    var selectedId by remember { mutableStateOf<Uuid?>(null) }
+    // The expiry reminder is on by default but can only post once notifications are allowed;
+    // setting an expiry date is when that starts to matter.
+    val canNotify = canPostNotifications()
+    val requestNotificationPermission = rememberNotificationPermissionRequester { }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -123,6 +141,8 @@ fun PantryScreen(
                 }
                 uiState.tab == PantryTab.ITEMS -> PantryItemList(
                     sections = uiState.sections,
+                    today = uiState.today,
+                    onClick = { selectedId = it.ingredient.id },
                     onRemove = { viewModel.removeItem(it.ingredient.id) }
                 )
                 else -> SuggestionList(
@@ -141,6 +161,19 @@ fun PantryScreen(
                 showAddSheet = false
             },
             onDismiss = { showAddSheet = false }
+        )
+    }
+
+    uiState.items.firstOrNull { it.ingredient.id == selectedId }?.let { item ->
+        ExpirySheet(
+            item = item,
+            today = uiState.today,
+            onExpiryChange = { date ->
+                viewModel.setExpiry(item.ingredient.id, date)
+                if (date != null && !canNotify) requestNotificationPermission()
+                selectedId = null
+            },
+            onDismiss = { selectedId = null }
         )
     }
 }
@@ -184,7 +217,12 @@ private fun EmptyText(text: String) {
 
 @OptIn(ExperimentalUuidApi::class)
 @Composable
-private fun PantryItemList(sections: List<PantrySection>, onRemove: (PantryItem) -> Unit) {
+private fun PantryItemList(
+    sections: List<PantrySection>,
+    today: LocalDate,
+    onClick: (PantryItem) -> Unit,
+    onRemove: (PantryItem) -> Unit
+) {
     val spacing = MealPlannerTokens.spacing
     val strings = LocalStrings.current
     if (sections.isEmpty()) {
@@ -194,9 +232,12 @@ private fun PantryItemList(sections: List<PantrySection>, onRemove: (PantryItem)
     // Bottom padding keeps the last row clear of the floating action button.
     LazyColumn(contentPadding = PaddingValues(top = spacing.sm, bottom = 88.dp)) {
         sections.forEach { section ->
-            item(key = "header-${section.category}", contentType = "header") {
+            item(key = if (section.isUseSoon) "header-use-soon" else "header-${section.category}", contentType = "header") {
                 Text(
-                    text = section.category?.let(strings.ingredientsScreen.categoryName) ?: strings.ingredientsScreen.mine,
+                    text = when {
+                        section.isUseSoon -> strings.pantryScreen.useSoonSection
+                        else -> section.category?.let(strings.ingredientsScreen.categoryName) ?: strings.ingredientsScreen.mine
+                    },
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.padding(
@@ -208,25 +249,29 @@ private fun PantryItemList(sections: List<PantrySection>, onRemove: (PantryItem)
                 )
             }
             items(section.items, key = { it.ingredient.id.toString() }, contentType = { "item" }) { item ->
-                PantryItemRow(item = item, onRemove = { onRemove(item) })
+                PantryItemRow(item = item, today = today, onClick = { onClick(item) }, onRemove = { onRemove(item) })
             }
         }
     }
 }
 
 @Composable
-private fun PantryItemRow(item: PantryItem, onRemove: () -> Unit) {
+private fun PantryItemRow(item: PantryItem, today: LocalDate, onClick: () -> Unit, onRemove: () -> Unit) {
     val spacing = MealPlannerTokens.spacing
     val name = ingredientDisplayName(item.ingredient.name)
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .clickable(onClick = onClick)
             .padding(start = spacing.screenHorizontal, end = spacing.xs, top = spacing.xs, bottom = spacing.xs),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(spacing.md)
     ) {
         IngredientThumbnail(name = item.ingredient.name, size = ROW_THUMBNAIL_SIZE, imageUri = item.ingredient.imageUri)
-        Text(text = name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(spacing.xxs)) {
+            Text(text = name, style = MaterialTheme.typography.bodyLarge)
+            ExpiryBadge(item = item, today = today)
+        }
         IconButton(onClick = onRemove) {
             Icon(
                 Icons.Default.Close,
@@ -280,6 +325,16 @@ private fun SuggestionRow(suggestion: PantrySuggestion, onClick: () -> Unit) {
         )
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(spacing.xxs)) {
             Text(suggestion.recipe.name, style = MaterialTheme.typography.titleMedium)
+            if (suggestion.useSoon.isNotEmpty()) {
+                Text(
+                    text = strings.usesSoon(suggestion.useSoon.joinToString(", ") { ingredientDisplayName(it.name) }),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onTertiaryContainer,
+                    modifier = Modifier
+                        .background(MaterialTheme.colorScheme.tertiaryContainer, MaterialTheme.shapes.extraSmall)
+                        .padding(horizontal = MealPlannerTokens.spacing.sm, vertical = MealPlannerTokens.spacing.xxs)
+                )
+            }
             if (suggestion.missing.isEmpty()) {
                 Text(strings.haveEverything, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
             } else {
@@ -391,5 +446,95 @@ private fun AddToPantrySheet(
                 }
             }
         }
+    }
+}
+
+/** When the item expires, highlighted once it is soon or past; nothing without an expiry date. */
+@Composable
+private fun ExpiryBadge(item: PantryItem, today: LocalDate) {
+    val strings = LocalStrings.current.pantryScreen
+    val days = item.daysUntilExpiry(today) ?: return
+    val text = when {
+        days < 0 -> strings.expiredDaysAgo(-days)
+        days == 0 -> strings.expiresToday
+        days == 1 -> strings.expiresTomorrow
+        else -> strings.expiresInDays(days)
+    }
+    val colors = when (item.expiryStatus(today)) {
+        ExpiryStatus.EXPIRED -> MaterialTheme.colorScheme.errorContainer to MaterialTheme.colorScheme.onErrorContainer
+        ExpiryStatus.SOON -> MaterialTheme.colorScheme.tertiaryContainer to MaterialTheme.colorScheme.onTertiaryContainer
+        else -> null
+    }
+    if (colors == null) {
+        Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    } else {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelMedium,
+            color = colors.second,
+            modifier = Modifier
+                .background(colors.first, MaterialTheme.shapes.extraSmall)
+                .padding(horizontal = MealPlannerTokens.spacing.sm, vertical = MealPlannerTokens.spacing.xxs)
+        )
+    }
+}
+
+/** Sets an item's expiry date from a preset, the date picker, or clears it. */
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@Composable
+private fun ExpirySheet(
+    item: PantryItem,
+    today: LocalDate,
+    onExpiryChange: (LocalDate?) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val spacing = MealPlannerTokens.spacing
+    val strings = LocalStrings.current.pantryScreen
+    var showDatePicker by remember { mutableStateOf(false) }
+    val presets = listOf(
+        strings.inDays(3) to DatePeriod(days = 3),
+        strings.inWeeks(1) to DatePeriod(days = 7),
+        strings.inWeeks(2) to DatePeriod(days = 14),
+        strings.inOneMonth to DatePeriod(months = 1)
+    )
+
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = spacing.lg, vertical = spacing.sm),
+            verticalArrangement = Arrangement.spacedBy(spacing.md)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(spacing.md)) {
+                IngredientThumbnail(name = item.ingredient.name, size = ROW_THUMBNAIL_SIZE, imageUri = item.ingredient.imageUri)
+                Column(verticalArrangement = Arrangement.spacedBy(spacing.xxs)) {
+                    Text(ingredientDisplayName(item.ingredient.name), style = MaterialTheme.typography.titleLarge)
+                    ExpiryBadge(item = item, today = today)
+                }
+            }
+            Text(strings.expiryDate, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(spacing.sm), modifier = Modifier.fillMaxWidth()) {
+                presets.forEach { (label, period) ->
+                    AssistChip(onClick = { onExpiryChange(today.plus(period)) }, label = { Text(label) })
+                }
+                AssistChip(
+                    onClick = { showDatePicker = true },
+                    label = { Text(strings.pickDate) },
+                    leadingIcon = { Icon(Icons.Default.CalendarMonth, contentDescription = null) }
+                )
+            }
+            if (item.expiresOn != null) {
+                TextButton(onClick = { onExpiryChange(null) }) { Text(strings.noExpiryDate) }
+            }
+            Spacer(Modifier.height(spacing.sm))
+        }
+    }
+
+    if (showDatePicker) {
+        MealDatePickerDialog(
+            initialDate = item.expiresOn ?: today,
+            onDateSelected = { onExpiryChange(it) },
+            onDismiss = { showDatePicker = false }
+        )
     }
 }

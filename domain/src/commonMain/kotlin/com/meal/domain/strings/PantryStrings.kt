@@ -17,5 +17,20 @@ data class PantryStrings(
     val missing: (names: String) -> String,
     val haveEverything: String,
     val putAwayCd: String,
-    val putAwayDone: (count: Int) -> String
+    val putAwayDone: (count: Int) -> String,
+    val useSoonSection: String,
+    val expiresToday: String,
+    val expiresTomorrow: String,
+    val expiresInDays: (days: Int) -> String,
+    val expiredDaysAgo: (days: Int) -> String,
+    val expiryDate: String,
+    val inDays: (days: Int) -> String,
+    val inWeeks: (weeks: Int) -> String,
+    val inOneMonth: String,
+    val pickDate: String,
+    val noExpiryDate: String,
+    val usesSoon: (names: String) -> String,
+    val reminderTitle: (count: Int) -> String,
+    val reminderBody: (names: String) -> String,
+    val reminderSetting: String
 )

@@ -17,4 +17,6 @@ class PantryRepositoryImpl(private val localDataSource: PantryLocalDataSource) :
         localDataSource.addItems(names, addedOn)
 
     override suspend fun removeItem(ingredientId: Uuid) = localDataSource.removeItem(ingredientId)
+
+    override suspend fun setExpiry(ingredientId: Uuid, expiresOn: LocalDate?) = localDataSource.setExpiry(ingredientId, expiresOn)
 }
