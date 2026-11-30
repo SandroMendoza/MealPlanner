@@ -56,6 +56,10 @@
             android:exported="false" />
 
         <receiver
+            android:name="com.meal.planner.common.DailyReminderReceiver"
+            android:exported="false" />
+
+        <receiver
             android:name="com.meal.planner.common.BootReceiver"
             android:exported="false">
             <intent-filter>

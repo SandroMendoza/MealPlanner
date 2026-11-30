@@ -41,8 +41,8 @@ val presentationModule = module {
     viewModel { SpendingReportsViewModel(get(), get()) }
     viewModel { IngredientsViewModel(get(), get(), get(), get()) }
     viewModel { IngredientImagesViewModel(get()) }
-    viewModel { PantryViewModel(get(), get(), get(), get(), get()) }
+    viewModel { PantryViewModel(get(), get(), get(), get(), get(), get()) }
     viewModel { SettingsViewModel(get(), get(), get(), get()) }
     viewModel { AppPreferencesViewModel(get(), get(), get()) }
-    viewModel { NotificationSettingsViewModel(get(), get()) }
+    viewModel { NotificationSettingsViewModel(get(), get(), get(), get()) }
 }

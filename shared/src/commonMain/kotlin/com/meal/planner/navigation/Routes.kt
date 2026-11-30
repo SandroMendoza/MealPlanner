@@ -35,7 +35,7 @@ object Routes {
         return if (replaceSlotId != null) "$base?replaceSlotId=$replaceSlotId" else base
     }
 
-    private val DEEP_LINK_ROUTES = setOf(HOME, CALENDAR, RECIPES, SHOPPING_LIST, SPENDING_REPORTS)
+    private val DEEP_LINK_ROUTES = setOf(HOME, CALENDAR, RECIPES, SHOPPING_LIST, SPENDING_REPORTS, PANTRY)
 
     /**
      * Maps the path of a `mealplanner://open/<path>` link to its nav route, or null if unknown.

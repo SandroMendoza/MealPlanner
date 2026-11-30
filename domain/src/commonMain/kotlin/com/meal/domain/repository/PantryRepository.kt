@@ -17,4 +17,7 @@ interface PantryRepository {
     suspend fun addItems(names: Collection<String>, addedOn: LocalDate): Int
 
     suspend fun removeItem(ingredientId: Uuid)
+
+    /** Sets when the item expires; null clears it. */
+    suspend fun setExpiry(ingredientId: Uuid, expiresOn: LocalDate?)
 }

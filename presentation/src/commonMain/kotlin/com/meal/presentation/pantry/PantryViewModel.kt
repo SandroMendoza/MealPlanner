@@ -6,6 +6,7 @@ import com.meal.domain.usecase.AddToPantryUseCase
 import com.meal.domain.usecase.GetAllIngredientsUseCase
 import com.meal.domain.usecase.GetPantryItemsUseCase
 import com.meal.domain.usecase.RemoveFromPantryUseCase
+import com.meal.domain.usecase.SetPantryExpiryUseCase
 import com.meal.domain.usecase.SuggestPantryRecipesUseCase
 import com.meal.presentation.common.today
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -23,20 +24,23 @@ class PantryViewModel(
     getAllIngredientsUseCase: GetAllIngredientsUseCase,
     private val addToPantryUseCase: AddToPantryUseCase,
     private val removeFromPantryUseCase: RemoveFromPantryUseCase,
+    private val setPantryExpiryUseCase: SetPantryExpiryUseCase,
     private val clock: () -> LocalDate = ::today
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(PantryUiState())
+    private val _uiState = MutableStateFlow(PantryUiState(today = clock()))
     val state = _uiState.asStateFlow()
 
     init {
         viewModelScope.launch {
             getPantryItemsUseCase.execute().collect { items ->
-                _uiState.update { it.copy(items = items, sections = buildPantrySections(items), isLoading = false) }
+                _uiState.update {
+                    it.copy(items = items, sections = buildPantrySections(items, it.today), isLoading = false)
+                }
             }
         }
         viewModelScope.launch {
-            suggestPantryRecipesUseCase.execute().collect { suggestions ->
+            suggestPantryRecipesUseCase.execute(_uiState.value.today).collect { suggestions ->
                 _uiState.update { it.copy(suggestions = suggestions) }
             }
         }
@@ -52,10 +56,15 @@ class PantryViewModel(
     }
 
     fun addItems(names: List<String>) {
-        viewModelScope.launch { addToPantryUseCase.execute(names, clock()) }
+        viewModelScope.launch { addToPantryUseCase.execute(names, _uiState.value.today) }
     }
 
     fun removeItem(ingredientId: Uuid) {
         viewModelScope.launch { removeFromPantryUseCase.execute(ingredientId) }
+    }
+
+    /** Sets when the item expires; null clears the date. */
+    fun setExpiry(ingredientId: Uuid, expiresOn: LocalDate?) {
+        viewModelScope.launch { setPantryExpiryUseCase.execute(ingredientId, expiresOn) }
     }
 }

@@ -3,7 +3,11 @@ package com.meal.data.datasource
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import com.meal.data.db.MealPlannerDatabase
 import com.meal.data.inMemoryDatabase
+import com.meal.domain.model.DailyReminder
+import com.meal.domain.model.DailyReminderKind
+import com.meal.domain.model.defaultReminder
 import com.meal.domain.model.enums.IngredientCategory
+import kotlinx.datetime.LocalTime
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -44,6 +48,39 @@ class PantryLocalDataSourceTest {
 
         assertTrue(dataSource.items.first().isEmpty())
         assertTrue(database.ingredientQueries.selectAllIngredients().executeAsList().any { it.id == ingredientId.toString() })
+    }
+
+    @Test
+    fun settingAndClearingTheExpiryDate() = runTest {
+        val dataSource = PantryLocalDataSource(inMemoryDatabase(), Dispatchers.Unconfined)
+        dataSource.addItems(listOf("Milk"), today)
+        val id = dataSource.items.first().single().ingredient.id
+
+        dataSource.setExpiry(id, LocalDate(2026, 12, 3))
+        assertEquals(LocalDate(2026, 12, 3), dataSource.items.first().single().expiresOn)
+
+        dataSource.setExpiry(id, null)
+        assertEquals(null, dataSource.items.first().single().expiresOn)
+    }
+
+    @Test
+    fun dailyRemindersStartFromTheirDefaultsAndKeepChanges() = runTest {
+        val dataSource = DailyReminderLocalDataSource(inMemoryDatabase(), Dispatchers.Unconfined)
+        assertEquals(listOf(DailyReminderKind.PANTRY_EXPIRY.defaultReminder()), dataSource.reminders.first())
+
+        val changed = DailyReminder(DailyReminderKind.PANTRY_EXPIRY, enabled = false, time = LocalTime(7, 15))
+        dataSource.update(changed)
+
+        assertEquals(listOf(changed), dataSource.reminders.first())
+    }
+
+    @Test
+    fun migration13AddsTheDailyReminderTable() {
+        val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
+
+        MealPlannerDatabase.Schema.migrate(driver, 13, 14)
+
+        assertTrue(MealPlannerDatabase(driver).dailyReminderQueries.selectDailyReminders().executeAsList().isEmpty())
     }
 
     @Test

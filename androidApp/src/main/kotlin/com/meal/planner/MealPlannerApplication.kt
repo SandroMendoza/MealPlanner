@@ -3,7 +3,9 @@ package com.meal.planner
 import android.app.Application
 import android.content.pm.ApplicationInfo
 import com.meal.planner.backup.completePendingBackupRestore
+import com.meal.planner.common.FoodReminderNotifications
 import com.meal.planner.common.MealReminderNotifications
+import com.meal.planner.common.scheduleDailyRemindersInBackground
 import com.meal.planner.di.appModule
 import com.meal.planner.widget.WidgetRefresher
 import org.koin.android.ext.koin.androidContext
@@ -24,7 +26,9 @@ class MealPlannerApplication : Application() {
             }
         }
         MealReminderNotifications.createChannel(this)
+        FoodReminderNotifications.createChannel(this)
         completePendingBackupRestore()
+        scheduleDailyRemindersInBackground()
         WidgetRefresher.startIfWidgetsPlaced(this)
     }
 }

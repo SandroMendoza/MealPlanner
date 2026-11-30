@@ -26,6 +26,11 @@ import com.meal.domain.usecase.AddToPantryUseCase
 import com.meal.domain.usecase.GetPantryItemsUseCase
 import com.meal.domain.usecase.RemoveFromPantryUseCase
 import com.meal.domain.usecase.SuggestPantryRecipesUseCase
+import com.meal.domain.usecase.SetPantryExpiryUseCase
+import com.meal.domain.usecase.GetDailyRemindersUseCase
+import com.meal.domain.usecase.UpdateDailyReminderUseCase
+import com.meal.domain.repository.DailyReminderRepository
+import com.meal.domain.service.DailyReminderScheduler
 import com.meal.domain.usecase.GetAllIngredientsUseCase
 import com.meal.domain.usecase.SetIngredientImageUseCase
 import com.meal.domain.usecase.SetIngredientStapleUseCase
@@ -159,6 +164,15 @@ val domainModule = module {
     }
     factory {
         SuggestPantryRecipesUseCase(get<RecipeRepository>(), get<PantryRepository>())
+    }
+    factory {
+        SetPantryExpiryUseCase(get<PantryRepository>())
+    }
+    factory {
+        GetDailyRemindersUseCase(get<DailyReminderRepository>())
+    }
+    factory {
+        UpdateDailyReminderUseCase(get<DailyReminderRepository>(), get<DailyReminderScheduler>())
     }
     factory {
         GetUserProfileUseCase(get<UserProfileRepository>())

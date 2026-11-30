@@ -28,7 +28,7 @@ class PantrySuggestionTest {
             )
         )
 
-        val suggestion = pantrySuggestions(listOf(adobo), pantry("chicken")).single()
+        val suggestion = pantrySuggestions(listOf(adobo), pantry("chicken"), today).single()
 
         assertEquals(listOf("Chicken"), suggestion.used.map { it.name })
         assertTrue(suggestion.missing.isEmpty())
@@ -41,15 +41,15 @@ class PantrySuggestionTest {
             listOf("Carrot", "Onion", "Celery", "Potato").map { ingredient(it, 1.0, MeasurementUnit.PIECE) }
         )
 
-        assertEquals(listOf("Soup"), pantrySuggestions(listOf(soup), pantry("Carrot", "Onion")).map { it.recipe.name })
-        assertTrue(pantrySuggestions(listOf(soup), pantry("Carrot")).isEmpty())
+        assertEquals(listOf("Soup"), pantrySuggestions(listOf(soup), pantry("Carrot", "Onion"), today).map { it.recipe.name })
+        assertTrue(pantrySuggestions(listOf(soup), pantry("Carrot"), today).isEmpty())
     }
 
     @Test
     fun recipesThatUseNothingFromThePantryAreLeftOut() {
         val rice = recipe("Plain Rice", listOf(ingredient("Rice", 1.0, MeasurementUnit.CUP), ingredient("Salt", 1.0, MeasurementUnit.TEASPOON)))
 
-        assertTrue(pantrySuggestions(listOf(rice), pantry("Chicken")).isEmpty())
+        assertTrue(pantrySuggestions(listOf(rice), pantry("Chicken"), today).isEmpty())
     }
 
     @Test
@@ -59,7 +59,7 @@ class PantrySuggestionTest {
         val noneMissingSmallShare = recipe("B", pieces(listOf("Egg")) + ingredient("Salt", 1.0, MeasurementUnit.TEASPOON))
         val noneMissingFullShare = recipe("C", pieces(listOf("Egg", "Onion")))
 
-        val names = pantrySuggestions(listOf(oneMissing, noneMissingSmallShare, noneMissingFullShare), pantry("Egg", "Onion"))
+        val names = pantrySuggestions(listOf(oneMissing, noneMissingSmallShare, noneMissingFullShare), pantry("Egg", "Onion"), today)
             .map { it.recipe.name }
 
         assertEquals(listOf("C", "B", "A"), names)
