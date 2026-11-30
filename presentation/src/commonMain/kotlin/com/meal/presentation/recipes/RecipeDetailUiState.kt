@@ -1,5 +1,7 @@
 package com.meal.presentation.recipes
 
+import com.meal.domain.model.CookHistory
+import com.meal.domain.model.CookLogEntry
 import com.meal.domain.model.Recipe
 import com.meal.domain.model.RecipeIngredient
 import com.meal.domain.model.ServingsScaling
@@ -17,7 +19,13 @@ data class RecipeDetailUiState(
     val cookModeStepIndex: Int = 0,
     val cookModeSpeaking: Boolean = false,
     /** Servings picked on this screen; null shows the recipe as written. */
-    val selectedServings: Int? = null
+    val selectedServings: Int? = null,
+    val cookHistory: CookHistory = CookHistory(emptyList()),
+    /** The cooked entry being added or edited; null when its dialog is closed. */
+    val cookLogDraft: CookLogEntry? = null,
+    /** True when [cookLogDraft] is an entry that isn't saved yet. */
+    val cookLogDraftIsNew: Boolean = false,
+    val pendingCookLogDelete: CookLogEntry? = null
 ) {
     val servings: Int
         get() = selectedServings ?: recipe?.servings ?: ServingsScaling.MIN_SERVINGS

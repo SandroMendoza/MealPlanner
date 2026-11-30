@@ -1,5 +1,6 @@
 package com.meal.domain.di
 
+import com.meal.domain.repository.CookLogRepository
 import com.meal.domain.repository.IngredientRepository
 import com.meal.domain.repository.MealPlanRepository
 import com.meal.domain.repository.MealReminderRepository
@@ -14,6 +15,9 @@ import com.meal.domain.repository.WeekNoteRepository
 import com.meal.domain.service.BackupService
 import com.meal.domain.service.ReminderScheduler
 import com.meal.domain.usecase.AddRecipeToSlotUseCase
+import com.meal.domain.usecase.DeleteCookLogEntryUseCase
+import com.meal.domain.usecase.GetCookHistoryUseCase
+import com.meal.domain.usecase.SaveCookLogEntryUseCase
 import com.meal.domain.usecase.AddRecipeUseCase
 import com.meal.domain.usecase.AddShoppingListItemUseCase
 import com.meal.domain.usecase.AssignItemToGroupUseCase
@@ -144,6 +148,15 @@ val domainModule = module {
     }
     factory {
         ToggleFavoriteUseCase(get<RecipeRepository>())
+    }
+    factory {
+        GetCookHistoryUseCase(get<CookLogRepository>())
+    }
+    factory {
+        SaveCookLogEntryUseCase(get<CookLogRepository>())
+    }
+    factory {
+        DeleteCookLogEntryUseCase(get<CookLogRepository>())
     }
     factory {
         GetAllIngredientsUseCase(get<IngredientRepository>())

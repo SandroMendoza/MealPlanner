@@ -1,0 +1,23 @@
+-- One time a recipe was cooked. cookedOn is an ISO date (YYYY-MM-DD); rating is 1-5 and
+-- both rating and note are optional.
+CREATE TABLE CookLogEntity (
+    id TEXT NOT NULL PRIMARY KEY,
+    recipeId TEXT NOT NULL,
+    cookedOn TEXT NOT NULL,
+    rating INTEGER,
+    note TEXT,
+    FOREIGN KEY (recipeId) REFERENCES RecipeEntity(id)
+);
+
+CREATE INDEX CookLogRecipeIndex ON CookLogEntity(recipeId);
+
+selectCookLogForRecipe:
+SELECT * FROM CookLogEntity
+WHERE recipeId = :recipeId
+ORDER BY cookedOn DESC, rowid DESC;
+
+upsertCookLogEntry:
+INSERT OR REPLACE INTO CookLogEntity(id, recipeId, cookedOn, rating, note) VALUES (?, ?, ?, ?, ?);
+
+deleteCookLogEntry:
+DELETE FROM CookLogEntity WHERE id = ?;

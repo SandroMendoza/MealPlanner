@@ -1,0 +1,10 @@
+CREATE TABLE CookLogEntity (
+    id TEXT NOT NULL PRIMARY KEY,
+    recipeId TEXT NOT NULL,
+    cookedOn TEXT NOT NULL,
+    rating INTEGER,
+    note TEXT,
+    FOREIGN KEY (recipeId) REFERENCES RecipeEntity(id)
+);
+
+CREATE INDEX CookLogRecipeIndex ON CookLogEntity(recipeId);
