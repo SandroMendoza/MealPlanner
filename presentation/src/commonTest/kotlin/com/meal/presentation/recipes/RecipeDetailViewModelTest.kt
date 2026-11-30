@@ -253,4 +253,32 @@ class RecipeDetailViewModelTest {
         assertFalse(vm.state.value.cookModeSpeaking)
         assertTrue(tts.stopCount >= 1)
     }
+
+    @Test
+    fun changingTheServingsScalesTheIngredientsAndTheReadAloudText() {
+        val vm = viewModel()
+
+        repeat(4) { vm.increaseServings() }
+
+        val state = vm.state.value
+        assertEquals(8, state.servings)
+        assertTrue(state.isScaled)
+        assertEquals(1.0, state.scaledQuantity(dish.ingredients[0]))
+        assertEquals(4.0, state.scaledQuantity(dish.ingredients[1]))
+
+        vm.toggleReadIngredientsAloud()
+        assertEquals("1 kg Pork. 4 pieces Tamarind", tts.spoken.single())
+    }
+
+    @Test
+    fun servingsStayAtLeastOneAndResetToTheRecipe() {
+        val vm = viewModel()
+
+        repeat(10) { vm.decreaseServings() }
+        assertEquals(1, vm.state.value.servings)
+
+        vm.resetServings()
+        assertEquals(dish.servings, vm.state.value.servings)
+        assertFalse(vm.state.value.isScaled)
+    }
 }

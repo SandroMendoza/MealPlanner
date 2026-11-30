@@ -74,6 +74,7 @@ import com.meal.domain.usecase.AddRecipeToSlotUseCase
 import com.meal.planner.common.LocalCompactHeight
 import com.meal.planner.common.LocalWideLandscape
 import com.meal.planner.common.LocalWideWidth
+import com.meal.planner.common.ServingsStepper
 import com.meal.planner.common.centeredMaxWidth
 import com.meal.planner.common.displayName
 import com.meal.planner.components.IngredientThumbnail
@@ -337,7 +338,13 @@ private fun ColumnScope.RecipeDetailBody(
                 Text(
                     text = LocalStrings.current.ingredients,
                     style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.weight(1f)
+                )
+                ServingsStepper(
+                    servings = uiState.servings,
+                    onDecrease = viewModel::decreaseServings,
+                    onIncrease = viewModel::increaseServings
                 )
                 if (uiState.readAloudAvailable) {
                     IconButton(onClick = { viewModel.toggleReadIngredientsAloud() }) {
@@ -349,6 +356,24 @@ private fun ColumnScope.RecipeDetailBody(
                                 LocalStrings.current.recipeDetailReadIngredientsCd
                             }
                         )
+                    }
+                }
+            }
+        }
+        if (recipe.ingredients.isNotEmpty() && uiState.isScaled) {
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = LocalStrings.current.servings.scaledFrom(recipe.servings),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.weight(1f)
+                    )
+                    TextButton(onClick = viewModel::resetServings) {
+                        Text(LocalStrings.current.servings.reset)
                     }
                 }
             }
@@ -377,7 +402,7 @@ private fun ColumnScope.RecipeDetailBody(
                                 overflow = TextOverflow.Ellipsis
                             )
                             Text(
-                                text = formatAmount(ri.quantity, ri.unit, LocalStrings.current),
+                                text = formatAmount(uiState.scaledQuantity(ri), ri.unit, LocalStrings.current),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )

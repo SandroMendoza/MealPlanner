@@ -10,5 +10,12 @@ data class MealPlanEntry(
     val id: Uuid,
     val date: LocalDate,
     val mealType: MealType,
-    val recipe: Recipe
-)
+    val recipe: Recipe,
+    /** People this meal is cooked for; null means the recipe's own servings. */
+    val servings: Int? = null
+) {
+    val effectiveServings: Int get() = servings ?: recipe.servings
+
+    /** How much each ingredient amount is multiplied by for this meal. */
+    val servingsFactor: Double get() = ServingsScaling.factor(recipe.servings, effectiveServings)
+}

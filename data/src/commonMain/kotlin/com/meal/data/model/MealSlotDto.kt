@@ -10,5 +10,6 @@ data class MealSlotDto(
     val id: Uuid,
     val date: LocalDate,
     val mealType: MealType,
-    val recipeId: Uuid
+    val recipeId: Uuid,
+    val servings: Int? = null
 )

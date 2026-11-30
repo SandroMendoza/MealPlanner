@@ -70,12 +70,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.meal.domain.model.MealPlanEntry
+import com.meal.domain.model.ServingsScaling
 import com.meal.domain.model.enums.MealType
 import com.meal.planner.common.displayName
 import com.meal.planner.common.icon
 import com.meal.planner.common.LocalCompactHeight
 import com.meal.planner.common.LocalWideLandscape
 import com.meal.planner.common.LocalWideWidth
+import com.meal.planner.common.ServingsStepper
 import com.meal.planner.common.WideContentWidth
 import com.meal.planner.common.centeredMaxWidth
 import com.meal.planner.components.MealDatePickerDialog
@@ -161,6 +163,14 @@ fun MealCalendarScreen(
                 initialDate = selectedDate,
                 onDateSelected = { picked -> viewModel.goToDate(picked) },
                 onDismiss = { showDatePicker = false }
+            )
+        }
+
+        uiState.entryEditingServings?.let { entry ->
+            MealServingsDialog(
+                entry = entry,
+                onConfirm = viewModel::confirmServings,
+                onDismiss = viewModel::dismissServings
             )
         }
 
@@ -299,6 +309,7 @@ private fun CalendarContent(
                 locked = locked,
                 onClick = { onRecipeClick(entry.recipe.id) },
                 onChange = { onSlotClick(selectedDate, entry.mealType, entry.id) },
+                onServings = { viewModel.requestServings(entry) },
                 onRemove = { viewModel.requestRemoveSlot(entry) }
             )
         }
@@ -678,7 +689,14 @@ private fun WeekNotesCard(note: String, onNoteChange: (String) -> Unit) {
 }
 
 @Composable
-private fun MealEntryCard(entry: MealPlanEntry, locked: Boolean, onClick: () -> Unit, onChange: () -> Unit, onRemove: () -> Unit) {
+private fun MealEntryCard(
+    entry: MealPlanEntry,
+    locked: Boolean,
+    onClick: () -> Unit,
+    onChange: () -> Unit,
+    onServings: () -> Unit,
+    onRemove: () -> Unit
+) {
     val spacing = MealPlannerTokens.spacing
     var menuExpanded by remember { mutableStateOf(false) }
 
@@ -705,8 +723,10 @@ private fun MealEntryCard(entry: MealPlanEntry, locked: Boolean, onClick: () -> 
                     color = MaterialTheme.colorScheme.primary
                 )
                 Text(text = entry.recipe.name, style = MaterialTheme.typography.titleMedium)
+                val strings = LocalStrings.current
                 Text(
-                    text = LocalStrings.current.minutesLabel(entry.recipe.preparationTimeMinutes),
+                    text = strings.minutesLabel(entry.recipe.preparationTimeMinutes) +
+                        (entry.servings?.let { " · " + strings.servingsLabel(it) } ?: ""),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -726,6 +746,10 @@ private fun MealEntryCard(entry: MealPlanEntry, locked: Boolean, onClick: () -> 
                             onClick = { menuExpanded = false; onChange() }
                         )
                         DropdownMenuItem(
+                            text = { Text(LocalStrings.current.servings.mealMenuItem) },
+                            onClick = { menuExpanded = false; onServings() }
+                        )
+                        DropdownMenuItem(
                             text = { Text(LocalStrings.current.remove, color = MaterialTheme.colorScheme.error) },
                             onClick = { menuExpanded = false; onRemove() }
                         )
@@ -734,4 +758,32 @@ private fun MealEntryCard(entry: MealPlanEntry, locked: Boolean, onClick: () -> 
             }
         }
     }
+}
+
+@OptIn(ExperimentalUuidApi::class)
+@Composable
+private fun MealServingsDialog(entry: MealPlanEntry, onConfirm: (Int) -> Unit, onDismiss: () -> Unit) {
+    val strings = LocalStrings.current
+    var servings by remember(entry.id) { mutableStateOf(entry.effectiveServings) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(strings.servings.mealDialogTitle) },
+        text = {
+            Column {
+                Text(strings.servings.mealDialogBody(entry.recipe.servings))
+                Spacer(Modifier.height(MealPlannerTokens.spacing.sm))
+                ServingsStepper(
+                    servings = servings,
+                    onDecrease = { servings = (servings - 1).coerceAtLeast(ServingsScaling.MIN_SERVINGS) },
+                    onIncrease = { servings = (servings + 1).coerceAtMost(ServingsScaling.MAX_SERVINGS) }
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onConfirm(servings) }) { Text(strings.save) }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(strings.cancel) }
+        }
+    )
 }

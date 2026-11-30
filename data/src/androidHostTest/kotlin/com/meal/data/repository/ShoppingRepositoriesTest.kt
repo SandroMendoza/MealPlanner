@@ -40,14 +40,14 @@ class ShoppingRepositoriesTest {
     }
 
     @Test
-    fun syncKeepsExistingRowsUntouched() = runTest {
+    fun syncUpdatesGeneratedAmountsAndKeepsTheCheck() = runTest {
         list.syncGeneratedItems(weekStart, weekEnd, listOf(item("rice", quantity = 1.0)))
         list.setItemChecked("rice", weekStart, weekEnd, true)
 
         list.syncGeneratedItems(weekStart, weekEnd, listOf(item("rice", quantity = 5.0), item("egg")))
         val items = list.getItems(weekStart, weekEnd).first().associateBy { it.itemKey }
 
-        assertEquals(1.0, items.getValue("rice").totalQuantity)
+        assertEquals(5.0, items.getValue("rice").totalQuantity)
         assertTrue(items.getValue("rice").checked)
         assertFalse(items.getValue("egg").checked)
     }
@@ -60,7 +60,7 @@ class ShoppingRepositoriesTest {
         groups.assignItemToGroup("rice", dry.id)
 
         list.updateItemAmount("rice", weekStart, weekEnd, 2.0, MeasurementUnit.KILOGRAMS)
-        list.syncGeneratedItems(weekStart, weekEnd, listOf(item("rice", quantity = 1.5)))
+        list.syncGeneratedItems(weekStart, weekEnd, listOf(item("rice", quantity = 3.0)))
         val rice = list.getItems(weekStart, weekEnd).first().single()
 
         assertEquals(2.0, rice.totalQuantity)

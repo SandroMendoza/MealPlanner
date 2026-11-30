@@ -43,6 +43,7 @@ import com.meal.domain.usecase.GetSpendingReportUseCase
 import com.meal.domain.usecase.GetWeeklyMealPlanUseCase
 import com.meal.domain.usecase.RecordItemPriceUseCase
 import com.meal.domain.usecase.RemoveMealSlotUseCase
+import com.meal.domain.usecase.SetMealServingsUseCase
 import com.meal.domain.usecase.RemoveShoppingListItemUseCase
 import com.meal.domain.usecase.UpdateShoppingListItemAmountUseCase
 import com.meal.domain.usecase.SetShoppingItemsAtHomeUseCase
@@ -92,6 +93,9 @@ val domainModule = module {
     }
     factory {
         RemoveMealSlotUseCase(get<MealPlanRepository>())
+    }
+    factory {
+        SetMealServingsUseCase(get<MealPlanRepository>())
     }
     factory {
         GenerateShoppingListUseCase(get<GetWeeklyMealPlanUseCase>(), get<ShoppingListRepository>())

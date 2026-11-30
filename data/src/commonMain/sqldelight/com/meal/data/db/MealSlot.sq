@@ -2,7 +2,8 @@ CREATE TABLE MealSlotEntity (
     id TEXT NOT NULL PRIMARY KEY,
     date TEXT NOT NULL,
     mealType TEXT NOT NULL,
-    recipeId TEXT NOT NULL
+    recipeId TEXT NOT NULL,
+    servings INTEGER
 );
 
 selectSlotsForWeek:
@@ -22,6 +23,9 @@ UPDATE MealSlotEntity SET recipeId = :recipeId WHERE id = :id;
 
 moveSlotsToRecipe:
 UPDATE MealSlotEntity SET recipeId = :toRecipeId WHERE recipeId = :fromRecipeId;
+
+updateSlotServings:
+UPDATE MealSlotEntity SET servings = :servings WHERE id = :id;
 
 deleteSlotById:
 DELETE FROM MealSlotEntity WHERE id = :id;

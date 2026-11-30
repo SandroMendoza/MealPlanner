@@ -8,6 +8,7 @@ import com.meal.domain.model.CalendarViewMode as DomainCalendarViewMode
 import com.meal.domain.usecase.GetWeekNoteUseCase
 import com.meal.domain.usecase.GetWeeklyMealPlanUseCase
 import com.meal.domain.usecase.RemoveMealSlotUseCase
+import com.meal.domain.usecase.SetMealServingsUseCase
 import com.meal.domain.usecase.UpdateWeekNoteUseCase
 import com.meal.presentation.common.currentWeekSunday
 import com.meal.presentation.common.sundayOf
@@ -53,7 +54,8 @@ class MealCalendarViewModel(
     private val removeMealSlotUseCase: RemoveMealSlotUseCase,
     private val getSettingsUseCase: GetSettingsUseCase,
     private val getWeekNoteUseCase: GetWeekNoteUseCase,
-    private val updateWeekNoteUseCase: UpdateWeekNoteUseCase
+    private val updateWeekNoteUseCase: UpdateWeekNoteUseCase,
+    private val setMealServingsUseCase: SetMealServingsUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(
@@ -139,6 +141,26 @@ class MealCalendarViewModel(
         viewModelScope.launch {
             removeMealSlotUseCase.execute(entry.id)
         }
+    }
+
+    fun requestServings(entry: MealPlanEntry) {
+        if (_uiState.value.isLocked(entry.date)) return
+        _uiState.value = _uiState.value.copy(entryEditingServings = entry)
+    }
+
+    /** A meal set back to the recipe's own servings stores no override. */
+    fun confirmServings(servings: Int) {
+        val entry = _uiState.value.entryEditingServings ?: return
+        _uiState.value = _uiState.value.copy(entryEditingServings = null)
+        if (_uiState.value.isLocked(entry.date)) return
+        val override = servings.takeIf { it != entry.recipe.servings }
+        viewModelScope.launch {
+            setMealServingsUseCase.execute(entry.id, override)
+        }
+    }
+
+    fun dismissServings() {
+        _uiState.value = _uiState.value.copy(entryEditingServings = null)
     }
 
     fun requestRemoveSlot(entry: MealPlanEntry) {

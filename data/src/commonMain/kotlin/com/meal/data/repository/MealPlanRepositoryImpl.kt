@@ -33,6 +33,10 @@ class MealPlanRepositoryImpl(
         localDataSource.replaceRecipeInSlot(slotId, recipeId)
     }
 
+    override suspend fun setMealSlotServings(slotId: Uuid, servings: Int?) {
+        localDataSource.setSlotServings(slotId, servings)
+    }
+
     override suspend fun removeMealSlot(slotId: Uuid) {
         localDataSource.removeSlot(slotId)
     }

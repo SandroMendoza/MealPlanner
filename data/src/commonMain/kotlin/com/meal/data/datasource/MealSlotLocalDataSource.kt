@@ -31,7 +31,8 @@ class MealSlotLocalDataSource(
                         id = Uuid.parse(row.id),
                         date = LocalDate.parse(row.date),
                         mealType = MealType.valueOf(row.mealType),
-                        recipeId = Uuid.parse(row.recipeId)
+                        recipeId = Uuid.parse(row.recipeId),
+                        servings = row.servings?.toInt()
                     )
                 }
             }
@@ -42,6 +43,10 @@ class MealSlotLocalDataSource(
 
     suspend fun replaceRecipeInSlot(slotId: Uuid, recipeId: Uuid) = withContext(ioDispatcher) {
         queries.updateSlotRecipe(recipeId.toString(), slotId.toString())
+    }
+
+    suspend fun setSlotServings(slotId: Uuid, servings: Int?) = withContext(ioDispatcher) {
+        queries.updateSlotServings(servings?.toLong(), slotId.toString())
     }
 
     suspend fun removeSlot(slotId: Uuid) = withContext(ioDispatcher) {

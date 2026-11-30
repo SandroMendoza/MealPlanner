@@ -332,6 +332,7 @@ val spanishStrings = Strings(
     ),
     pantryScreen = englishStrings.pantryScreen,
     prepAhead = englishStrings.prepAhead,
+    servings = englishStrings.servings,
     instructionsSteps = "Pasos",
     instructionsWriteAll = "Escribir todo",
     instructionsWriteAllHint = "Un paso por línea",
