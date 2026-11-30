@@ -172,6 +172,7 @@ data class Strings(
     val servings: ServingsStrings,
     val cookLog: CookLogStrings,
     val weekTemplates: WeekTemplateStrings,
+    val cookTimers: CookTimerStrings,
     val instructionsSteps: String,
     val instructionsWriteAll: String,
     val instructionsWriteAllHint: String,

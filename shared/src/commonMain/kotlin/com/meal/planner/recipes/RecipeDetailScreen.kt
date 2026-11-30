@@ -71,6 +71,7 @@ import coil3.compose.AsyncImage
 import com.meal.domain.model.Instruction
 import com.meal.domain.model.Recipe
 import com.meal.domain.usecase.AddRecipeToSlotUseCase
+import com.meal.planner.common.KeepScreenOn
 import com.meal.planner.common.LocalCompactHeight
 import com.meal.planner.common.LocalWideLandscape
 import com.meal.planner.common.LocalWideWidth
@@ -120,6 +121,8 @@ fun RecipeDetailScreen(
     LaunchedEffect(uiState.isDeleted) {
         if (uiState.isDeleted) onBack()
     }
+
+    if (uiState.cookModeActive) KeepScreenOn()
 
     uiState.pendingDeleteConfirmationDates?.let { dates ->
         AlertDialog(
@@ -461,6 +464,7 @@ private fun ColumnScope.RecipeDetailBody(
             if (uiState.cookModeActive) {
                 item {
                     CookModeStep(
+                        recipeName = recipe.name,
                         instructions = recipe.instructions,
                         stepIndex = uiState.cookModeStepIndex,
                         speaking = uiState.cookModeSpeaking,
@@ -476,12 +480,14 @@ private fun ColumnScope.RecipeDetailBody(
                 }
             } else {
                 items(recipe.instructions, key = { it.stepNumber }) { instruction ->
-                    Text(
-                        text = "${instruction.stepNumber}. ${instruction.description}",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(vertical = spacing.sm)
-                    )
+                    Column(modifier = Modifier.padding(vertical = spacing.sm)) {
+                        Text(
+                            text = "${instruction.stepNumber}. ${instruction.description}",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        StepTimerChips(step = instruction, recipeName = recipe.name)
+                    }
                 }
             }
         }
@@ -496,6 +502,8 @@ private fun ColumnScope.RecipeDetailBody(
             )
         }
     }
+
+    CookTimersPanel(modifier = Modifier.padding(top = spacing.sm))
 
     Button(
         onClick = onAddToMealPlanClick,
@@ -683,6 +691,7 @@ private fun RecipeDetailOverlayButton(
 
 @Composable
 private fun CookModeStep(
+    recipeName: String,
     instructions: List<Instruction>,
     stepIndex: Int,
     speaking: Boolean,
@@ -706,6 +715,7 @@ private fun CookModeStep(
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onPrimaryContainer
         )
+        StepTimerChips(step = step, recipeName = recipeName, modifier = Modifier.padding(top = spacing.xs))
         Row(
             modifier = Modifier.fillMaxWidth().padding(top = spacing.md),
             horizontalArrangement = Arrangement.SpaceBetween,
