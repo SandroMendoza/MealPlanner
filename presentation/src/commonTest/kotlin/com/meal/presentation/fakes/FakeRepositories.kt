@@ -88,6 +88,10 @@ class FakeMealPlanRepository(initial: List<MealSlot> = emptyList()) : MealPlanRe
         slots.value = slots.value + MealSlot(Uuid.random(), date, mealType, recipeId)
     }
 
+    override suspend fun addMealSlots(slots: List<MealSlot>) {
+        this.slots.value = this.slots.value + slots
+    }
+
     override suspend fun replaceRecipeInSlot(slotId: Uuid, recipeId: Uuid) {
         slots.value = slots.value.map { if (it.id == slotId) it.copy(recipeId = recipeId) else it }
     }

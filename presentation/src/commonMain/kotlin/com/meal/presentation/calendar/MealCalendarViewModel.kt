@@ -3,6 +3,13 @@ package com.meal.presentation.calendar
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.meal.domain.model.MealPlanEntry
+import com.meal.domain.model.WeekTemplate
+import com.meal.domain.usecase.ApplyWeekTemplateUseCase
+import com.meal.domain.usecase.DeleteWeekTemplateUseCase
+import com.meal.domain.usecase.GetWeekTemplatesUseCase
+import com.meal.domain.usecase.RenameWeekTemplateUseCase
+import com.meal.domain.usecase.RepeatLastWeekUseCase
+import com.meal.domain.usecase.SaveWeekAsTemplateUseCase
 import com.meal.domain.usecase.GetSettingsUseCase
 import com.meal.domain.model.CalendarViewMode as DomainCalendarViewMode
 import com.meal.domain.usecase.GetWeekNoteUseCase
@@ -34,7 +41,8 @@ private fun buildWeekState(
     weekStart: LocalDate,
     selectedDate: LocalDate,
     lockPastDates: Boolean,
-    viewMode: CalendarViewMode
+    viewMode: CalendarViewMode,
+    templates: List<WeekTemplate> = emptyList()
 ): MealCalendarUiState {
     val weekEnd = weekEndFor(weekStart)
     val days = (0..6).map { weekStart.plus(it, DateTimeUnit.DAY) }
@@ -44,7 +52,8 @@ private fun buildWeekState(
         selectedDate = selectedDate,
         days = days,
         lockPastDates = lockPastDates,
-        viewMode = viewMode
+        viewMode = viewMode,
+        templates = templates
     )
 }
 
@@ -55,7 +64,13 @@ class MealCalendarViewModel(
     private val getSettingsUseCase: GetSettingsUseCase,
     private val getWeekNoteUseCase: GetWeekNoteUseCase,
     private val updateWeekNoteUseCase: UpdateWeekNoteUseCase,
-    private val setMealServingsUseCase: SetMealServingsUseCase
+    private val setMealServingsUseCase: SetMealServingsUseCase,
+    private val getWeekTemplatesUseCase: GetWeekTemplatesUseCase,
+    private val repeatLastWeekUseCase: RepeatLastWeekUseCase,
+    private val applyWeekTemplateUseCase: ApplyWeekTemplateUseCase,
+    private val saveWeekAsTemplateUseCase: SaveWeekAsTemplateUseCase,
+    private val renameWeekTemplateUseCase: RenameWeekTemplateUseCase,
+    private val deleteWeekTemplateUseCase: DeleteWeekTemplateUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(
@@ -90,6 +105,11 @@ class MealCalendarViewModel(
                     }
                 )
                 defaultViewModeApplied = true
+            }
+        }
+        viewModelScope.launch {
+            getWeekTemplatesUseCase.execute().collect { templates ->
+                _uiState.value = _uiState.value.copy(templates = templates)
             }
         }
     }
@@ -131,7 +151,7 @@ class MealCalendarViewModel(
         val newStart = _uiState.value.weekStart.plus(deltaDays, DateTimeUnit.DAY)
         val newDays = (0..6).map { newStart.plus(it, DateTimeUnit.DAY) }
         val newSelectedDate = today().takeIf { it in newDays } ?: newStart
-        _uiState.value = buildWeekState(newStart, newSelectedDate, _uiState.value.lockPastDates, _uiState.value.viewMode)
+        _uiState.value = buildWeekState(newStart, newSelectedDate, _uiState.value.lockPastDates, _uiState.value.viewMode, _uiState.value.templates)
         loadWeek()
         loadNote()
     }
@@ -178,13 +198,13 @@ class MealCalendarViewModel(
     }
 
     fun goToToday() {
-        _uiState.value = buildWeekState(currentWeekSunday(), today(), _uiState.value.lockPastDates, _uiState.value.viewMode)
+        _uiState.value = buildWeekState(currentWeekSunday(), today(), _uiState.value.lockPastDates, _uiState.value.viewMode, _uiState.value.templates)
         loadWeek()
         loadNote()
     }
 
     fun goToDate(date: LocalDate) {
-        _uiState.value = buildWeekState(sundayOf(date), date, _uiState.value.lockPastDates, _uiState.value.viewMode)
+        _uiState.value = buildWeekState(sundayOf(date), date, _uiState.value.lockPastDates, _uiState.value.viewMode, _uiState.value.templates)
         loadWeek()
         loadNote()
     }
@@ -195,6 +215,61 @@ class MealCalendarViewModel(
 
     fun setViewMode(mode: CalendarViewMode) {
         _uiState.value = _uiState.value.copy(viewMode = mode)
+    }
+
+    fun repeatLastWeek() = requestWeekFill(WeekFill.RepeatLastWeek)
+
+    fun applyTemplate(template: WeekTemplate) = requestWeekFill(WeekFill.Template(template))
+
+    /** Fills an empty week straight away; a week that has meals asks first. */
+    private fun requestWeekFill(fill: WeekFill) {
+        if (_uiState.value.entries.isEmpty()) {
+            runWeekFill(fill)
+        } else {
+            _uiState.value = _uiState.value.copy(pendingWeekFill = fill)
+        }
+    }
+
+    fun confirmWeekFill() {
+        val fill = _uiState.value.pendingWeekFill ?: return
+        _uiState.value = _uiState.value.copy(pendingWeekFill = null)
+        runWeekFill(fill)
+    }
+
+    fun dismissWeekFill() {
+        _uiState.value = _uiState.value.copy(pendingWeekFill = null)
+    }
+
+    private fun runWeekFill(fill: WeekFill) {
+        val weekStart = _uiState.value.weekStart
+        viewModelScope.launch {
+            val added = when (fill) {
+                WeekFill.RepeatLastWeek -> repeatLastWeekUseCase.execute(weekStart)
+                is WeekFill.Template -> applyWeekTemplateUseCase.execute(fill.template, weekStart)
+            }
+            _uiState.value = _uiState.value.copy(weekActionMessage = WeekActionMessage.MealsAdded(added))
+        }
+    }
+
+    fun saveWeekAsTemplate(name: String) {
+        val weekStart = _uiState.value.weekStart
+        viewModelScope.launch {
+            if (saveWeekAsTemplateUseCase.execute(name, weekStart)) {
+                _uiState.value = _uiState.value.copy(weekActionMessage = WeekActionMessage.TemplateSaved(name.trim()))
+            }
+        }
+    }
+
+    fun renameTemplate(template: WeekTemplate, name: String) {
+        viewModelScope.launch { renameWeekTemplateUseCase.execute(template.id, name) }
+    }
+
+    fun deleteTemplate(template: WeekTemplate) {
+        viewModelScope.launch { deleteWeekTemplateUseCase.execute(template.id) }
+    }
+
+    fun weekActionMessageShown() {
+        _uiState.value = _uiState.value.copy(weekActionMessage = null)
     }
 
     fun updateWeekNote(note: String) {

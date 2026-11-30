@@ -12,6 +12,7 @@ import com.meal.domain.repository.ShoppingGroupRepository
 import com.meal.domain.repository.ShoppingListRepository
 import com.meal.domain.repository.UserProfileRepository
 import com.meal.domain.repository.WeekNoteRepository
+import com.meal.domain.repository.WeekTemplateRepository
 import com.meal.domain.service.BackupService
 import com.meal.domain.service.ReminderScheduler
 import com.meal.domain.usecase.AddRecipeToSlotUseCase
@@ -66,6 +67,13 @@ import com.meal.domain.usecase.ImportBackupUseCase
 import com.meal.domain.usecase.UpdateUserProfileUseCase
 import com.meal.domain.usecase.GetWeekNoteUseCase
 import com.meal.domain.usecase.UpdateWeekNoteUseCase
+import com.meal.domain.usecase.ApplyWeekTemplateUseCase
+import com.meal.domain.usecase.DeleteWeekTemplateUseCase
+import com.meal.domain.usecase.GetWeekTemplatesUseCase
+import com.meal.domain.usecase.PlanWeekMealsUseCase
+import com.meal.domain.usecase.RenameWeekTemplateUseCase
+import com.meal.domain.usecase.RepeatLastWeekUseCase
+import com.meal.domain.usecase.SaveWeekAsTemplateUseCase
 import com.meal.domain.usecase.GetWalkthroughSeenUseCase
 import com.meal.domain.usecase.MarkWalkthroughSeenUseCase
 import org.koin.dsl.module
@@ -214,6 +222,27 @@ val domainModule = module {
     }
     factory {
         UpdateWeekNoteUseCase(get<WeekNoteRepository>())
+    }
+    factory {
+        PlanWeekMealsUseCase(get<MealPlanRepository>(), get<RecipeRepository>(), get<SettingsRepository>())
+    }
+    factory {
+        RepeatLastWeekUseCase(get<MealPlanRepository>(), get<PlanWeekMealsUseCase>())
+    }
+    factory {
+        ApplyWeekTemplateUseCase(get<PlanWeekMealsUseCase>())
+    }
+    factory {
+        SaveWeekAsTemplateUseCase(get<MealPlanRepository>(), get<WeekTemplateRepository>())
+    }
+    factory {
+        GetWeekTemplatesUseCase(get<WeekTemplateRepository>())
+    }
+    factory {
+        RenameWeekTemplateUseCase(get<WeekTemplateRepository>())
+    }
+    factory {
+        DeleteWeekTemplateUseCase(get<WeekTemplateRepository>())
     }
     factory {
         GetWalkthroughSeenUseCase(get<OnboardingRepository>())

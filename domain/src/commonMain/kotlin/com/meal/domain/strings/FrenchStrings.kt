@@ -333,6 +333,7 @@ val frenchStrings = Strings(
     prepAhead = englishStrings.prepAhead,
     servings = englishStrings.servings,
     cookLog = englishStrings.cookLog,
+    weekTemplates = englishStrings.weekTemplates,
     instructionsSteps = "Étapes",
     instructionsWriteAll = "Tout écrire",
     instructionsWriteAllHint = "Une étape par ligne",

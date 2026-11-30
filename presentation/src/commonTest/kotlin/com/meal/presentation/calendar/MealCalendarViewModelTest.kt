@@ -3,7 +3,14 @@ package com.meal.presentation.calendar
 import com.meal.domain.model.AppSettings
 import com.meal.domain.model.MealPlanEntry
 import com.meal.domain.model.enums.MealType
+import com.meal.domain.usecase.ApplyWeekTemplateUseCase
+import com.meal.domain.usecase.DeleteWeekTemplateUseCase
 import com.meal.domain.usecase.GetSettingsUseCase
+import com.meal.domain.usecase.GetWeekTemplatesUseCase
+import com.meal.domain.usecase.PlanWeekMealsUseCase
+import com.meal.domain.usecase.RenameWeekTemplateUseCase
+import com.meal.domain.usecase.RepeatLastWeekUseCase
+import com.meal.domain.usecase.SaveWeekAsTemplateUseCase
 import com.meal.domain.usecase.GetWeekNoteUseCase
 import com.meal.domain.usecase.GetWeeklyMealPlanUseCase
 import com.meal.domain.usecase.RemoveMealSlotUseCase
@@ -16,6 +23,7 @@ import com.meal.presentation.fakes.FakeMealPlanRepository
 import com.meal.presentation.fakes.FakeRecipeRepository
 import com.meal.presentation.fakes.FakeSettingsRepository
 import com.meal.presentation.fakes.FakeWeekNoteRepository
+import com.meal.presentation.fakes.FakeWeekTemplateRepository
 import com.meal.presentation.fakes.recipe
 import com.meal.presentation.fakes.slot
 import kotlinx.coroutines.Dispatchers
@@ -45,6 +53,8 @@ class MealCalendarViewModelTest {
     private val mealPlan = FakeMealPlanRepository()
     private val settings = FakeSettingsRepository()
     private val notes = FakeWeekNoteRepository()
+    private val templates = FakeWeekTemplateRepository()
+    private val planWeekMeals = PlanWeekMealsUseCase(mealPlan, recipes, settings)
 
     @BeforeTest
     fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
@@ -58,8 +68,73 @@ class MealCalendarViewModelTest {
         GetSettingsUseCase(settings),
         GetWeekNoteUseCase(notes),
         UpdateWeekNoteUseCase(notes),
-        SetMealServingsUseCase(mealPlan)
+        SetMealServingsUseCase(mealPlan),
+        GetWeekTemplatesUseCase(templates),
+        RepeatLastWeekUseCase(mealPlan, planWeekMeals),
+        ApplyWeekTemplateUseCase(planWeekMeals),
+        SaveWeekAsTemplateUseCase(mealPlan, templates),
+        RenameWeekTemplateUseCase(templates),
+        DeleteWeekTemplateUseCase(templates)
     )
+
+    @Test
+    fun repeatingLastWeekIntoAnEmptyWeekAddsStraightAway() {
+        val sunday = currentWeekSunday()
+        mealPlan.slots.value = listOf(slot(sunday.minus(6, DateTimeUnit.DAY), MealType.DINNER, dish))
+        val vm = viewModel()
+
+        vm.repeatLastWeek()
+
+        assertNull(vm.state.value.pendingWeekFill)
+        assertEquals(WeekActionMessage.MealsAdded(1), vm.state.value.weekActionMessage)
+        assertEquals(sunday.plus(1, DateTimeUnit.DAY), vm.state.value.entries.single().date)
+
+        vm.weekActionMessageShown()
+        assertNull(vm.state.value.weekActionMessage)
+    }
+
+    @Test
+    fun fillingAWeekThatHasMealsAsksFirst() {
+        val sunday = currentWeekSunday()
+        mealPlan.slots.value = listOf(
+            slot(sunday.minus(7, DateTimeUnit.DAY), MealType.LUNCH, dish),
+            slot(sunday.plus(3, DateTimeUnit.DAY), MealType.DINNER, dish)
+        )
+        val vm = viewModel()
+
+        vm.repeatLastWeek()
+        assertEquals(WeekFill.RepeatLastWeek, vm.state.value.pendingWeekFill)
+        assertEquals(1, vm.state.value.entries.size)
+
+        vm.dismissWeekFill()
+        assertNull(vm.state.value.pendingWeekFill)
+        assertEquals(1, vm.state.value.entries.size)
+
+        vm.repeatLastWeek()
+        vm.confirmWeekFill()
+        assertEquals(2, vm.state.value.entries.size)
+    }
+
+    @Test
+    fun savingTheWeekAsATemplateAndApplyingItToAnotherWeek() {
+        val sunday = currentWeekSunday()
+        mealPlan.slots.value = listOf(slot(sunday.plus(2, DateTimeUnit.DAY), MealType.LUNCH, dish))
+        val vm = viewModel()
+
+        vm.saveWeekAsTemplate("Usual week")
+        assertEquals(WeekActionMessage.TemplateSaved("Usual week"), vm.state.value.weekActionMessage)
+        val template = vm.state.value.templates.single()
+
+        vm.nextWeek()
+        assertEquals(listOf(template), vm.state.value.templates)
+        vm.applyTemplate(template)
+        assertEquals(sunday.plus(9, DateTimeUnit.DAY), vm.state.value.entries.single().date)
+
+        vm.renameTemplate(template, "Default week")
+        assertEquals("Default week", vm.state.value.templates.single().name)
+        vm.deleteTemplate(vm.state.value.templates.single())
+        assertTrue(vm.state.value.templates.isEmpty())
+    }
 
     @Test
     fun startsOnTheCurrentWeekWithTodaySelected() {

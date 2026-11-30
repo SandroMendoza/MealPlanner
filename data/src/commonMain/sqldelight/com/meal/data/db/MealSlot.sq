@@ -18,6 +18,9 @@ DELETE FROM MealSlotEntity WHERE recipeId = :recipeId AND date >= :fromDate;
 insertSlot:
 INSERT INTO MealSlotEntity(id, date, mealType, recipeId) VALUES (?, ?, ?, ?);
 
+insertSlotWithServings:
+INSERT INTO MealSlotEntity(id, date, mealType, recipeId, servings) VALUES (?, ?, ?, ?, ?);
+
 updateSlotRecipe:
 UPDATE MealSlotEntity SET recipeId = :recipeId WHERE id = :id;
 

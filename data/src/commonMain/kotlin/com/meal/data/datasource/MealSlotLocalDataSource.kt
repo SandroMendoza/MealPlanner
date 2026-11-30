@@ -4,6 +4,7 @@ import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
 import com.meal.data.db.MealPlannerDatabase
 import com.meal.data.model.MealSlotDto
+import com.meal.domain.model.MealSlot
 import com.meal.domain.model.enums.MealType
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -39,6 +40,20 @@ class MealSlotLocalDataSource(
 
     suspend fun addRecipeToSlot(date: LocalDate, mealType: MealType, recipeId: Uuid) = withContext(ioDispatcher) {
         queries.insertSlot(Uuid.random().toString(), date.toString(), mealType.name, recipeId.toString())
+    }
+
+    suspend fun addSlots(slots: List<MealSlot>) = withContext(ioDispatcher) {
+        database.transaction {
+            slots.forEach { slot ->
+                queries.insertSlotWithServings(
+                    slot.id.toString(),
+                    slot.date.toString(),
+                    slot.mealType.name,
+                    slot.recipeId.toString(),
+                    slot.servings?.toLong()
+                )
+            }
+        }
     }
 
     suspend fun replaceRecipeInSlot(slotId: Uuid, recipeId: Uuid) = withContext(ioDispatcher) {
