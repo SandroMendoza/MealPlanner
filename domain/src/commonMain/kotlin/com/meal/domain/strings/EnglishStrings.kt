@@ -373,6 +373,30 @@ val englishStrings = Strings(
             "The recipe makes $recipe. The shopping list follows the number you pick."
         }
     ),
+    cookLog = CookLogStrings(
+        title = "Cooking history",
+        markAsCooked = "Mark as cooked",
+        addDialogTitle = "Mark as cooked",
+        editDialogTitle = "Edit cooked entry",
+        cookedOn = "Cooked on",
+        rating = "Rating (optional)",
+        rateCd = { stars -> if (stars == 1) "1 star" else "$stars stars" },
+        clearRating = "No rating",
+        note = "Note (optional)",
+        noteHint = "What to change next time, such as less salt.",
+        date = { date -> "${ENGLISH_MONTH_ABBREVIATIONS[date.month.ordinal]} ${date.day}, ${date.year}" },
+        lastCooked = { date -> "Last cooked $date" },
+        timesCooked = { count -> if (count == 1) "Cooked once" else "Cooked $count times" },
+        averageRating = { rating -> "Average rating $rating" },
+        latestNote = "Latest note",
+        showHistory = "Show history",
+        hideHistory = "Hide history",
+        editCd = "Edit entry",
+        deleteCd = "Delete entry",
+        deleteTitle = "Delete this entry?",
+        deleteBody = { date -> "The entry from $date is removed from this recipe's history." },
+        delete = "Delete"
+    ),
     prepAhead = PrepAheadStrings(
         title = "Prep ahead",
         fieldLabel = "Prep ahead (optional)",

@@ -3,10 +3,15 @@ package com.meal.presentation.recipes
 import com.meal.domain.model.AppSettings
 import com.meal.domain.model.Instruction
 import com.meal.domain.model.enums.MeasurementUnit
+import com.meal.domain.model.CookLogEntry
+import com.meal.domain.usecase.DeleteCookLogEntryUseCase
 import com.meal.domain.usecase.DeleteRecipeUseCase
+import com.meal.domain.usecase.GetCookHistoryUseCase
 import com.meal.domain.usecase.GetRecipeByIdUseCase
 import com.meal.domain.usecase.GetSettingsUseCase
+import com.meal.domain.usecase.SaveCookLogEntryUseCase
 import com.meal.domain.usecase.ToggleFavoriteUseCase
+import com.meal.presentation.fakes.FakeCookLogRepository
 import com.meal.presentation.fakes.FakeMealPlanRepository
 import com.meal.presentation.fakes.FakeRecipeRepository
 import com.meal.presentation.fakes.FakeSettingsRepository
@@ -48,6 +53,8 @@ class RecipeDetailViewModelTest {
     private val mealPlan = FakeMealPlanRepository()
     private val settings = FakeSettingsRepository()
     private val tts = FakeTtsSpeaker()
+    private val cookLog = FakeCookLogRepository()
+    private val today = LocalDate(2026, 12, 1)
 
     @BeforeTest
     fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
@@ -61,7 +68,11 @@ class RecipeDetailViewModelTest {
         DeleteRecipeUseCase(recipes, mealPlan),
         ToggleFavoriteUseCase(recipes),
         GetSettingsUseCase(settings),
-        tts
+        tts,
+        GetCookHistoryUseCase(cookLog),
+        SaveCookLogEntryUseCase(cookLog),
+        DeleteCookLogEntryUseCase(cookLog),
+        currentDate = { today }
     )
 
     @Test
@@ -200,6 +211,49 @@ class RecipeDetailViewModelTest {
         tts.finishCurrent()
         assertFalse(vm.state.value.cookModeActive)
         assertFalse(vm.state.value.cookModeSpeaking)
+        assertEquals(today, vm.state.value.cookLogDraft?.cookedOn)
+        assertTrue(vm.state.value.cookLogDraftIsNew)
+    }
+
+    @Test
+    fun markingAsCookedRecordsTheDateRatingAndNote() {
+        val vm = viewModel()
+
+        vm.markAsCooked()
+        assertEquals(today, vm.state.value.cookLogDraft?.cookedOn)
+        vm.saveCookLogDraft(LocalDate(2026, 11, 30), 4, "  Less salt  ")
+
+        assertNull(vm.state.value.cookLogDraft)
+        val entry = vm.state.value.cookHistory.entries.single()
+        assertEquals(dish.id, entry.recipeId)
+        assertEquals(LocalDate(2026, 11, 30), entry.cookedOn)
+        assertEquals(4, entry.rating)
+        assertEquals("Less salt", entry.note)
+        assertEquals(LocalDate(2026, 11, 30), vm.state.value.cookHistory.lastCookedOn)
+    }
+
+    @Test
+    fun editingAnEntryKeepsItsIdAndDeletingAsksFirst() {
+        val vm = viewModel()
+        vm.markAsCooked()
+        vm.saveCookLogDraft(today, null, "")
+        val saved = vm.state.value.cookHistory.entries.single()
+
+        vm.editCookLogEntry(saved)
+        assertFalse(vm.state.value.cookLogDraftIsNew)
+        vm.saveCookLogDraft(today, 5, "Great")
+        val edited = vm.state.value.cookHistory.entries.single()
+        assertEquals(CookLogEntry(saved.id, dish.id, today, 5, "Great"), edited)
+
+        vm.requestDeleteCookLogEntry(edited)
+        assertEquals(edited, vm.state.value.pendingCookLogDelete)
+        vm.dismissCookLogDelete()
+        assertEquals(1, vm.state.value.cookHistory.entries.size)
+
+        vm.requestDeleteCookLogEntry(edited)
+        vm.confirmCookLogDelete()
+        assertTrue(vm.state.value.cookHistory.entries.isEmpty())
+        assertNull(vm.state.value.pendingCookLogDelete)
     }
 
     @Test

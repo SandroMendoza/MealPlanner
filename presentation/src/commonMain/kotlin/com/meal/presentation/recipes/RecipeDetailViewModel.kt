@@ -2,20 +2,26 @@ package com.meal.presentation.recipes
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.meal.domain.model.CookLogEntry
 import com.meal.domain.model.ServingsScaling
 import com.meal.domain.service.TtsSpeaker
 import com.meal.domain.strings.Strings
 import com.meal.domain.strings.englishStrings
 import com.meal.domain.strings.strings
 import com.meal.domain.usecase.DeleteRecipeResult
+import com.meal.domain.usecase.DeleteCookLogEntryUseCase
 import com.meal.domain.usecase.DeleteRecipeUseCase
+import com.meal.domain.usecase.GetCookHistoryUseCase
 import com.meal.domain.usecase.GetRecipeByIdUseCase
 import com.meal.domain.usecase.GetSettingsUseCase
+import com.meal.domain.usecase.SaveCookLogEntryUseCase
 import com.meal.domain.usecase.ToggleFavoriteUseCase
 import com.meal.presentation.common.formatAmount
+import com.meal.presentation.common.today
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
@@ -26,7 +32,11 @@ class RecipeDetailViewModel(
     private val deleteRecipeUseCase: DeleteRecipeUseCase,
     private val toggleFavoriteUseCase: ToggleFavoriteUseCase,
     private val getSettingsUseCase: GetSettingsUseCase,
-    private val ttsSpeaker: TtsSpeaker
+    private val ttsSpeaker: TtsSpeaker,
+    private val getCookHistoryUseCase: GetCookHistoryUseCase,
+    private val saveCookLogEntryUseCase: SaveCookLogEntryUseCase,
+    private val deleteCookLogEntryUseCase: DeleteCookLogEntryUseCase,
+    private val currentDate: () -> LocalDate = ::today
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(RecipeDetailUiState())
@@ -40,6 +50,11 @@ class RecipeDetailViewModel(
             getSettingsUseCase.execute().collect { settings ->
                 strings = settings.language.strings()
                 _uiState.value = _uiState.value.copy(readAloudAvailable = settings.readAloudEnabled)
+            }
+        }
+        viewModelScope.launch {
+            getCookHistoryUseCase.execute(recipeId).collect { history ->
+                _uiState.value = _uiState.value.copy(cookHistory = history)
             }
         }
     }
@@ -173,10 +188,50 @@ class RecipeDetailViewModel(
                 _uiState.value = _uiState.value.copy(cookModeSpeaking = false)
             } else if (index >= steps.lastIndex) {
                 stopCookMode()
+                markAsCooked()
             } else {
                 nextStep()
             }
         }
+    }
+
+    /** Opens the dialog for recording that the recipe was cooked today. */
+    fun markAsCooked() {
+        if (_uiState.value.recipe == null) return
+        _uiState.value = _uiState.value.copy(
+            cookLogDraft = CookLogEntry(id = Uuid.random(), recipeId = recipeId, cookedOn = currentDate()),
+            cookLogDraftIsNew = true
+        )
+    }
+
+    fun editCookLogEntry(entry: CookLogEntry) {
+        _uiState.value = _uiState.value.copy(cookLogDraft = entry, cookLogDraftIsNew = false)
+    }
+
+    fun dismissCookLogDraft() {
+        _uiState.value = _uiState.value.copy(cookLogDraft = null, cookLogDraftIsNew = false)
+    }
+
+    fun saveCookLogDraft(cookedOn: LocalDate, rating: Int?, note: String) {
+        val draft = _uiState.value.cookLogDraft ?: return
+        dismissCookLogDraft()
+        viewModelScope.launch {
+            saveCookLogEntryUseCase.execute(draft.copy(cookedOn = cookedOn, rating = rating, note = note))
+        }
+    }
+
+    fun requestDeleteCookLogEntry(entry: CookLogEntry) {
+        _uiState.value = _uiState.value.copy(pendingCookLogDelete = entry)
+    }
+
+    fun dismissCookLogDelete() {
+        _uiState.value = _uiState.value.copy(pendingCookLogDelete = null)
+    }
+
+    fun confirmCookLogDelete() {
+        val entry = _uiState.value.pendingCookLogDelete ?: return
+        dismissCookLogDelete()
+        viewModelScope.launch { deleteCookLogEntryUseCase.execute(entry.id) }
     }
 
     override fun onCleared() {

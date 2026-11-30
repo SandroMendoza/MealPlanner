@@ -146,6 +146,23 @@ fun RecipeDetailScreen(
         )
     }
 
+    uiState.cookLogDraft?.let { draft ->
+        CookLogDialog(
+            draft = draft,
+            isNew = uiState.cookLogDraftIsNew,
+            onSave = viewModel::saveCookLogDraft,
+            onDismiss = viewModel::dismissCookLogDraft
+        )
+    }
+
+    uiState.pendingCookLogDelete?.let { entry ->
+        DeleteCookLogDialog(
+            entry = entry,
+            onConfirm = viewModel::confirmCookLogDelete,
+            onDismiss = viewModel::dismissCookLogDelete
+        )
+    }
+
     if (showMealTypeDialog) {
         uiState.recipe?.let { recipe ->
             MealTypeDialog(
@@ -450,7 +467,11 @@ private fun ColumnScope.RecipeDetailBody(
                         onPrevious = { viewModel.previousStep() },
                         onNext = { viewModel.nextStep() },
                         onTogglePlayPause = { viewModel.togglePlayPause() },
-                        onStop = { viewModel.stopCookMode() }
+                        onStop = { viewModel.stopCookMode() },
+                        onMarkAsCooked = {
+                            viewModel.stopCookMode()
+                            viewModel.markAsCooked()
+                        }
                     )
                 }
             } else {
@@ -463,6 +484,16 @@ private fun ColumnScope.RecipeDetailBody(
                     )
                 }
             }
+        }
+
+        item {
+            CookHistorySection(
+                history = uiState.cookHistory,
+                onMarkAsCooked = viewModel::markAsCooked,
+                onEdit = viewModel::editCookLogEntry,
+                onDelete = viewModel::requestDeleteCookLogEntry,
+                modifier = Modifier.padding(top = spacing.lg)
+            )
         }
     }
 
@@ -658,7 +689,8 @@ private fun CookModeStep(
     onPrevious: () -> Unit,
     onNext: () -> Unit,
     onTogglePlayPause: () -> Unit,
-    onStop: () -> Unit
+    onStop: () -> Unit,
+    onMarkAsCooked: () -> Unit
 ) {
     val spacing = MealPlannerTokens.spacing
     val step = instructions.getOrNull(stepIndex) ?: return
@@ -697,6 +729,15 @@ private fun CookModeStep(
             }
             IconButton(onClick = onStop) {
                 Icon(Icons.Filled.Close, contentDescription = LocalStrings.current.recipeDetailCookModeStopCd)
+            }
+        }
+        if (stepIndex == instructions.lastIndex) {
+            Button(
+                onClick = onMarkAsCooked,
+                shape = MaterialTheme.shapes.extraLarge,
+                modifier = Modifier.fillMaxWidth().padding(top = spacing.sm)
+            ) {
+                Text(LocalStrings.current.cookLog.markAsCooked)
             }
         }
     }

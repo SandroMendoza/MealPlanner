@@ -1,6 +1,7 @@
 package com.meal.data.di
 
 import app.cash.sqldelight.db.SqlDriver
+import com.meal.data.datasource.CookLogLocalDataSource
 import com.meal.data.datasource.DatabaseBackupDataSource
 import com.meal.data.datasource.IngredientLocalDataSource
 import com.meal.data.datasource.MealReminderLocalDataSource
@@ -18,6 +19,7 @@ import com.meal.data.datasource.UserProfileLocalDataSource
 import com.meal.data.datasource.WeekNoteLocalDataSource
 import com.meal.data.db.DatabaseDriverFactory
 import com.meal.data.db.MealPlannerDatabase
+import com.meal.data.repository.CookLogRepositoryImpl
 import com.meal.data.repository.IngredientRepositoryImpl
 import com.meal.data.repository.MealPlanRepositoryImpl
 import com.meal.data.repository.MealReminderRepositoryImpl
@@ -29,6 +31,7 @@ import com.meal.data.repository.ShoppingGroupRepositoryImpl
 import com.meal.data.repository.ShoppingListRepositoryImpl
 import com.meal.data.repository.UserProfileRepositoryImpl
 import com.meal.data.repository.WeekNoteRepositoryImpl
+import com.meal.domain.repository.CookLogRepository
 import com.meal.domain.repository.IngredientRepository
 import com.meal.domain.repository.MealPlanRepository
 import com.meal.domain.repository.MealReminderRepository
@@ -58,6 +61,7 @@ val dataModule = module {
     single { OnboardingLocalDataSource(get()) }
     single { PantryLocalDataSource(get()) }
     single { DailyReminderLocalDataSource(get()) }
+    single { CookLogLocalDataSource(get()) }
 
     single <RecipeRepository> {
         RecipeRepositoryImpl(
@@ -75,4 +79,5 @@ val dataModule = module {
     single <OnboardingRepository> { OnboardingRepositoryImpl(get()) }
     single <PantryRepository> { PantryRepositoryImpl(get()) }
     single <DailyReminderRepository> { DailyReminderRepositoryImpl(get()) }
+    single <CookLogRepository> { CookLogRepositoryImpl(get()) }
 }
