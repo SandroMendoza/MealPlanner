@@ -20,5 +20,8 @@ INSERT INTO MealSlotEntity(id, date, mealType, recipeId) VALUES (?, ?, ?, ?);
 updateSlotRecipe:
 UPDATE MealSlotEntity SET recipeId = :recipeId WHERE id = :id;
 
+moveSlotsToRecipe:
+UPDATE MealSlotEntity SET recipeId = :toRecipeId WHERE recipeId = :fromRecipeId;
+
 deleteSlotById:
 DELETE FROM MealSlotEntity WHERE id = :id;

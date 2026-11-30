@@ -5,6 +5,7 @@ import app.cash.sqldelight.coroutines.mapToList
 import app.cash.sqldelight.coroutines.mapToOneOrNull
 import com.meal.data.db.MealPlannerDatabase
 import com.meal.data.db.RecipeEntity
+import com.meal.data.db.SelectUneditedBuiltInRecipes
 import com.meal.data.model.RecipeDto
 import com.meal.domain.model.Ingredient
 import com.meal.domain.model.Instruction
@@ -19,6 +20,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
@@ -31,6 +34,11 @@ class RecipeLocalDataSource(
 ) {
     private val queries = database.recipeQueries
     private val ingredientQueries = database.ingredientQueries
+    private val mealSlotQueries = database.mealSlotQueries
+
+    // Every collector of [recipes] starts a sync, and screens collect at the same time on
+    // launch. Syncs run one at a time so two of them never both insert a missing recipe.
+    private val syncLock = Mutex()
 
     val recipes: Flow<List<RecipeDto>> =
         queries.selectActiveRecipes()
@@ -39,14 +47,19 @@ class RecipeLocalDataSource(
             .map { rows -> withContext(ioDispatcher) { toDtos(rows) } }
             .onStart { syncBuiltInRecipes() }
 
-    private suspend fun syncBuiltInRecipes() = withContext(ioDispatcher) {
-        val seeds = builtInRecipes().map { it to builtInFingerprint(it) }
-        seedMissingRecipes(seeds)
-        val setFingerprint = builtInSetFingerprint(seeds.map { it.second })
-        if (queries.selectBuiltInRecipesFingerprint().executeAsOneOrNull() != setFingerprint) {
+    private suspend fun syncBuiltInRecipes() = syncLock.withLock {
+        withContext(ioDispatcher) {
+            val seeds = builtInRecipes().map { it to builtInFingerprint(it) }
             database.transaction {
-                updateUneditedBuiltInRecipes(seeds)
-                queries.setBuiltInRecipesFingerprint(setFingerprint)
+                seedMissingRecipes(seeds)
+                mergeDuplicateBuiltInRecipes()
+            }
+            val setFingerprint = builtInSetFingerprint(seeds.map { it.second })
+            if (queries.selectBuiltInRecipesFingerprint().executeAsOneOrNull() != setFingerprint) {
+                database.transaction {
+                    updateUneditedBuiltInRecipes(seeds)
+                    queries.setBuiltInRecipesFingerprint(setFingerprint)
+                }
             }
         }
     }
@@ -62,6 +75,25 @@ class RecipeLocalDataSource(
         seeds
             .filter { (seed, _) -> seed.imageUrl !in heldImages && normalizedName(seed.name) !in heldNames }
             .forEach { (seed, fingerprint) -> insertRecipeBlocking(seed, fingerprint) }
+    }
+
+    // Keeps one row of each unedited built-in recipe that is stored more than once, a favourite
+    // copy when there is one. The other copies' meal plan entries move to the kept row and the
+    // copies are soft-deleted. Rows the user edited are left alone.
+    private fun mergeDuplicateBuiltInRecipes() {
+        queries.selectUneditedBuiltInRecipes().executeAsList()
+            .groupBy { Triple(normalizedName(it.name), it.imageUrl, it.builtInFingerprint) }
+            .values
+            .filter { it.size > 1 }
+            .forEach { copies ->
+                val kept = copies.sortedWith(
+                    compareByDescending<SelectUneditedBuiltInRecipes> { it.isFavorite }.thenBy { it.id }
+                ).first()
+                copies.filter { it.id != kept.id }.forEach { extra ->
+                    mealSlotQueries.moveSlotsToRecipe(toRecipeId = kept.id, fromRecipeId = extra.id)
+                    queries.softDeleteRecipe(extra.id)
+                }
+            }
     }
 
     // Brings built-in recipes the user hasn't edited or deleted up to the current built-in
