@@ -560,15 +560,8 @@ val englishStrings = Strings(
                 "Tap the house on an ingredient to make it a pantry staple. Staples start under Pantry staples on the shopping list."
             )
         ),
+        englishPantryGuideSection,
         GuideSection(
-            title = "Pantry",
-            items = listOf(
-                "Open Pantry from the Profile tab to keep a list of what you have at home.",
-                "Tap Add to pantry to add several ingredients at once, and tap the X on an item once it's used up.",
-                "On the shopping list, tap the pantry button to put the items you checked off into the pantry.",
-                "Cook from it shows recipes that use what you have and miss two ingredients at most, with the missing ones listed. Staples count as at home."
-            )
-        ),        GuideSection(
             title = "Spending",
             items = listOf(
                 "Open Spending reports from the Profile tab.",
@@ -633,3 +626,15 @@ val englishStrings = Strings(
         )
     )
 )
+
+/** The feature guide's Pantry section. French and Spanish show it in English until it is translated. */
+internal val englishPantryGuideSection: GuideSection
+    get() = GuideSection(
+        title = "Pantry",
+        items = listOf(
+            "Open Pantry from the Profile tab to keep a list of what you have at home.",
+            "Tap Add to pantry to add several ingredients at once, and tap the X on an item once it's used up.",
+            "On the shopping list, tap the pantry button to put the items you checked off into the pantry.",
+            "Cook from it shows recipes that use what you have and miss two ingredients at most, with the missing ones listed. Staples count as at home."
+        )
+    )

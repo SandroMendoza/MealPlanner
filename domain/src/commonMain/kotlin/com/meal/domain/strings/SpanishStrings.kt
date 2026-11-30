@@ -330,30 +330,7 @@ val spanishStrings = Strings(
         stapleHint = "Aparece en la sección Básicos de despensa de la lista de compras.",
         removeFromListCd = { name -> "Quitar $name" }
     ),
-    pantryScreen = PantryStrings(
-        title = "Despensa",
-        tabItems = "En mi despensa",
-        tabSuggestions = "Cocinar con ella",
-        empty = "Tu despensa está vacía. Añade lo que tienes en casa, o guarda lo que compraste desde la lista de la compra.",
-        add = "Añadir a la despensa",
-        addFieldLabel = "Ingrediente",
-        addHint = "Toca una sugerencia, o pulsa Intro después de cada nombre para añadir varios.",
-        alreadyInPantry = "Ya está en tu despensa",
-        save = { count -> if (count == 1) "Añadir 1 artículo" else "Añadir $count artículos" },
-        removeCd = { name -> "Quitar $name de la despensa" },
-        suggestionsHint = "Recetas que puedes hacer con lo que tienes. Los básicos como la sal y el aceite cuentan como en casa.",
-        noSuggestions = "Ninguna receta coincide aún con tu despensa. Añade más de lo que tienes para ver ideas.",
-        missing = { names -> "Falta: $names" },
-        haveEverything = "Lo tienes todo",
-        putAwayCd = "Guardar los artículos marcados en la despensa",
-        putAwayDone = { count ->
-            when (count) {
-                0 -> "Esos artículos ya están en tu despensa"
-                1 -> "1 artículo añadido a tu despensa"
-                else -> "$count artículos añadidos a tu despensa"
-            }
-        }
-    ),
+    pantryScreen = englishStrings.pantryScreen,
     instructionsSteps = "Pasos",
     instructionsWriteAll = "Escribir todo",
     instructionsWriteAllHint = "Un paso por línea",
@@ -569,15 +546,8 @@ val spanishStrings = Strings(
                 "Toca la casa en un ingrediente para hacerlo básico de despensa. Los básicos empiezan en Básicos de despensa en la lista de compras."
             )
         ),
+        englishPantryGuideSection,
         GuideSection(
-            title = "Despensa",
-            items = listOf(
-                "Abre Despensa desde la pestaña Perfil para llevar una lista de lo que tienes en casa.",
-                "Toca Añadir a la despensa para añadir varios ingredientes a la vez, y toca la X de un artículo cuando se acabe.",
-                "En la lista de la compra, toca el botón de la despensa para guardar en ella los artículos marcados.",
-                "Cocinar con ella muestra recetas que usan lo que tienes y a las que les faltan dos ingredientes como mucho, con la lista de lo que falta. Los básicos cuentan como en casa."
-            )
-        ),        GuideSection(
             title = "Gastos",
             items = listOf(
                 "Abre los informes de gastos desde la pestaña Perfil.",
