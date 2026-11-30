@@ -1,6 +1,11 @@
 package com.meal.presentation.notifications
 
+import com.meal.domain.model.DailyReminderKind
 import com.meal.domain.model.MealReminder
+import com.meal.domain.usecase.GetDailyRemindersUseCase
+import com.meal.domain.usecase.UpdateDailyReminderUseCase
+import com.meal.presentation.fakes.FakeDailyReminderRepository
+import com.meal.presentation.fakes.FakeDailyReminderScheduler
 import com.meal.domain.model.defaultReminderTime
 import com.meal.domain.model.enums.MealType
 import com.meal.domain.usecase.GetMealRemindersUseCase
@@ -33,10 +38,31 @@ class NotificationSettingsViewModelTest {
     @AfterTest
     fun tearDown() = Dispatchers.resetMain()
 
+    private val dailyRepository = FakeDailyReminderRepository()
+    private val dailyScheduler = FakeDailyReminderScheduler()
+
     private fun viewModel() = NotificationSettingsViewModel(
         GetMealRemindersUseCase(repository),
-        UpdateMealReminderUseCase(repository, scheduler)
+        UpdateMealReminderUseCase(repository, scheduler),
+        GetDailyRemindersUseCase(dailyRepository),
+        UpdateDailyReminderUseCase(dailyRepository, dailyScheduler)
     )
+
+    @Test
+    fun theExpiryReminderStartsOnAtNineAndCanBeChanged() {
+        val vm = viewModel()
+        val expiry = vm.state.value.dailyReminders.single { it.kind == DailyReminderKind.PANTRY_EXPIRY }
+        assertTrue(expiry.enabled)
+        assertEquals(LocalTime(9, 0), expiry.time)
+
+        vm.setDailyTime(DailyReminderKind.PANTRY_EXPIRY, LocalTime(7, 30))
+        vm.setDailyEnabled(DailyReminderKind.PANTRY_EXPIRY, false)
+
+        val stored = dailyRepository.reminders.value.single { it.kind == DailyReminderKind.PANTRY_EXPIRY }
+        assertEquals(LocalTime(7, 30), stored.time)
+        assertFalse(stored.enabled)
+        assertEquals(listOf(true, false), dailyScheduler.scheduled.map { it.enabled })
+    }
 
     @Test
     fun defaultStateIsLoadingWithEveryMealDisabledAtItsDefaultTime() {

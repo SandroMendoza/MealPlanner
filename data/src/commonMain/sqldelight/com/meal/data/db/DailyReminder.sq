@@ -1,0 +1,15 @@
+-- Daily reminders other than the per-meal ones. kind is a DailyReminderKind name; a kind
+-- with no row uses its default.
+CREATE TABLE DailyReminderEntity (
+    kind TEXT NOT NULL PRIMARY KEY,
+    enabled INTEGER NOT NULL,
+    hour INTEGER NOT NULL,
+    minute INTEGER NOT NULL
+);
+
+selectDailyReminders:
+SELECT * FROM DailyReminderEntity;
+
+upsertDailyReminder:
+INSERT OR REPLACE INTO DailyReminderEntity(kind, enabled, hour, minute)
+VALUES (?, ?, ?, ?);

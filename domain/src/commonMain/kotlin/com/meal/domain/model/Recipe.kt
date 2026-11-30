@@ -20,5 +20,7 @@ data class Recipe(
     val isFavorite: Boolean = false,
     val isUserCreated: Boolean = true,
     val cuisines: Set<Cuisine> = emptySet(),
-    val mealTypes: Set<MealType> = emptySet()
+    val mealTypes: Set<MealType> = emptySet(),
+    /** Work to do the day before cooking, such as thawing meat or soaking beans; null when there is none. */
+    val prepAhead: String? = null
 )

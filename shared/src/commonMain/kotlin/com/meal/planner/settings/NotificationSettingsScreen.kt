@@ -33,6 +33,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.material.icons.filled.AcUnit
+import androidx.compose.material.icons.filled.Inventory2
+import androidx.compose.ui.graphics.vector.ImageVector
+import com.meal.domain.model.DailyReminderKind
 import com.meal.domain.model.enums.MealType
 import com.meal.planner.common.canPostNotifications
 import com.meal.planner.common.displayName
@@ -58,16 +62,21 @@ fun NotificationSettingsScreen(
     val uiState by viewModel.state.collectAsStateWithLifecycle()
 
     var timePickerMealType by remember { mutableStateOf<MealType?>(null) }
+    var timePickerDailyKind by remember { mutableStateOf<DailyReminderKind?>(null) }
     var pendingMealType by remember { mutableStateOf<MealType?>(null) }
+    var pendingDailyKind by remember { mutableStateOf<DailyReminderKind?>(null) }
     var permissionDenied by remember { mutableStateOf(false) }
 
     val hasPermission = canPostNotifications()
     val requestPermission = rememberNotificationPermissionRequester { granted ->
         val mealType = pendingMealType
+        val dailyKind = pendingDailyKind
         pendingMealType = null
-        if (mealType != null) {
+        pendingDailyKind = null
+        if (mealType != null || dailyKind != null) {
             if (granted) {
-                viewModel.setEnabled(mealType, true)
+                mealType?.let { viewModel.setEnabled(it, true) }
+                dailyKind?.let { viewModel.setDailyEnabled(it, true) }
                 permissionDenied = false
             } else {
                 permissionDenied = true
@@ -139,6 +148,40 @@ fun NotificationSettingsScreen(
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             }
 
+            uiState.dailyReminders.forEach { reminder ->
+                val label = reminder.kind.label()
+                SettingsRow(label = label, icon = reminder.kind.icon()) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (reminder.enabled) {
+                            Text(
+                                text = formatTime(reminder.time),
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.clickable { timePickerDailyKind = reminder.kind }
+                            )
+                            Spacer(Modifier.width(spacing.md))
+                        }
+                        Switch(
+                            checked = reminder.enabled,
+                            modifier = Modifier.semantics { contentDescription = label },
+                            onCheckedChange = { enabled ->
+                                when {
+                                    !enabled -> viewModel.setDailyEnabled(reminder.kind, false)
+                                    hasPermission -> {
+                                        viewModel.setDailyEnabled(reminder.kind, true)
+                                        permissionDenied = false
+                                    }
+                                    else -> {
+                                        pendingDailyKind = reminder.kind
+                                        requestPermission()
+                                    }
+                                }
+                            }
+                        )
+                    }
+                }
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            }
+
             if (permissionDenied) {
                 Spacer(Modifier.height(spacing.sectionGap))
                 Text(
@@ -161,4 +204,24 @@ fun NotificationSettingsScreen(
             onDismiss = { timePickerMealType = null }
         )
     }
+
+    timePickerDailyKind?.let { kind ->
+        val current = uiState.dailyReminders.first { it.kind == kind }
+        TimePickerDialog(
+            initialTime = current.time,
+            onTimeSelected = { time -> viewModel.setDailyTime(kind, time) },
+            onDismiss = { timePickerDailyKind = null }
+        )
+    }
+}
+
+@Composable
+private fun DailyReminderKind.label(): String = when (this) {
+    DailyReminderKind.PANTRY_EXPIRY -> LocalStrings.current.pantryScreen.reminderSetting
+    DailyReminderKind.PREP_AHEAD -> LocalStrings.current.prepAhead.reminderSetting
+}
+
+private fun DailyReminderKind.icon(): ImageVector = when (this) {
+    DailyReminderKind.PANTRY_EXPIRY -> Icons.Default.Inventory2
+    DailyReminderKind.PREP_AHEAD -> Icons.Default.AcUnit
 }

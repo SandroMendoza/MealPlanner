@@ -20,6 +20,7 @@ class BootReceiver : BroadcastReceiver() {
                 val koin = GlobalContext.get()
                 val reminders = koin.get<MealReminderRepository>().getReminders().first()
                 koin.get<ReminderScheduler>().rescheduleAll(reminders)
+                scheduleDailyReminders()
             } finally {
                 pendingResult.finish()
             }

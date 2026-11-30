@@ -322,6 +322,53 @@ val englishStrings = Strings(
         stapleHint = "Starts in the Pantry staples section of the shopping list.",
         removeFromListCd = { name -> "Remove $name" }
     ),
+    pantryScreen = PantryStrings(
+        title = "Pantry",
+        tabItems = "In my pantry",
+        tabSuggestions = "Cook from it",
+        empty = "Your pantry is empty. Add what you have at home, or put away what you bought from the shopping list.",
+        add = "Add to pantry",
+        addFieldLabel = "Ingredient",
+        addHint = "Tap a match, or press Enter after each name to add several at once.",
+        alreadyInPantry = "Already in your pantry",
+        save = { count -> if (count == 1) "Add 1 item" else "Add $count items" },
+        removeCd = { name -> "Remove $name from the pantry" },
+        suggestionsHint = "Recipes you can make with what you have. Staples such as salt and oil count as at home.",
+        noSuggestions = "No recipes match your pantry yet. Add more of what you have to see ideas.",
+        missing = { names -> "Missing: $names" },
+        haveEverything = "You have everything",
+        putAwayCd = "Put checked items in the pantry",
+        putAwayDone = { count ->
+            when (count) {
+                0 -> "Those items are already in your pantry"
+                1 -> "1 item added to your pantry"
+                else -> "$count items added to your pantry"
+            }
+        },
+        useSoonSection = "Use soon",
+        expiresToday = "Expires today",
+        expiresTomorrow = "Expires tomorrow",
+        expiresInDays = { days -> "Expires in $days days" },
+        expiredDaysAgo = { days -> if (days == 1) "Expired yesterday" else "Expired $days days ago" },
+        expiryDate = "Expiry date",
+        inDays = { days -> "In $days days" },
+        inWeeks = { weeks -> if (weeks == 1) "In 1 week" else "In $weeks weeks" },
+        inOneMonth = "In 1 month",
+        pickDate = "Pick a date",
+        noExpiryDate = "No expiry date",
+        usesSoon = { names -> "Uses soon: $names" },
+        reminderTitle = { count -> if (count == 1) "1 pantry item expires soon" else "$count pantry items expire soon" },
+        reminderBody = { names -> "Use $names by tomorrow." },
+        reminderSetting = "Expiring pantry items"
+    ),
+    prepAhead = PrepAheadStrings(
+        title = "Prep ahead",
+        fieldLabel = "Prep ahead (optional)",
+        fieldHint = "Something to do the day before, such as thawing meat or soaking beans.",
+        reminderTitle = "Prep for tomorrow",
+        reminderLine = { mealType, recipe, note -> "$mealType, $recipe: $note" },
+        reminderSetting = "Prep the evening before"
+    ),
     instructionsSteps = "Steps",
     instructionsWriteAll = "Write all",
     instructionsWriteAllHint = "One step per line",
@@ -392,7 +439,7 @@ val englishStrings = Strings(
     backupInvalidFile = "This file isn't a Meal Planner backup.",
 
     notificationSettingsTitle = "Notification Settings",
-    notificationSettingsDescription = "Choose which meals you want to be reminded about.",
+    notificationSettingsDescription = "Choose which meals you want to be reminded about, and when to hear about pantry items that are about to expire or prep to do for tomorrow.",
     settingsNotificationsPermissionDenied = "Enable notifications in system settings to receive meal reminders.",
     settingsNotificationsOpenSettings = "Open settings",
     mealReminderPlannedTitle = { mealType, recipes -> "${englishMealTypeName(mealType)}: $recipes" },
@@ -536,6 +583,8 @@ val englishStrings = Strings(
                 "Tap the house on an ingredient to make it a pantry staple. Staples start under Pantry staples on the shopping list."
             )
         ),
+        englishPantryGuideSection,
+        englishPrepAheadGuideSection,
         GuideSection(
             title = "Spending",
             items = listOf(
@@ -601,3 +650,28 @@ val englishStrings = Strings(
         )
     )
 )
+
+/** The feature guide's Pantry section. French and Spanish show it in English until it is translated. */
+internal val englishPantryGuideSection: GuideSection
+    get() = GuideSection(
+        title = "Pantry",
+        items = listOf(
+            "Open Pantry from the Profile tab to keep a list of what you have at home.",
+            "Tap Add to pantry to add several ingredients at once, and tap the X on an item once it's used up.",
+            "On the shopping list, tap the pantry button to put the items you checked off into the pantry.",
+            "Cook from it shows recipes that use what you have and miss two ingredients at most, with the missing ones listed. Staples count as at home.",
+            "Tap an item to set when it expires. Items that expire within three days move to Use soon, and recipes that use them come first in Cook from it.",
+            "A reminder each morning lists what expires today or tomorrow. Change its time or turn it off in Notifications."
+        )
+    )
+
+/** The feature guide's Prep ahead section. French and Spanish show it in English until it is translated. */
+internal val englishPrepAheadGuideSection: GuideSection
+    get() = GuideSection(
+        title = "Prep ahead",
+        items = listOf(
+            "Add a prep-ahead note to a recipe for anything to do the day before, such as thawing meat or soaking beans. Some built-in recipes come with one.",
+            "The note shows on the recipe, above the ingredients.",
+            "Each evening, a reminder lists tomorrow's planned meals that have a note. Change its time or turn it off in Notifications."
+        )
+    )

@@ -20,6 +20,7 @@ internal fun koreanRecipes(): List<RecipeDto> = listOf(
         image = "bulgogi",
         mealTypes = setOf(MealType.BREAKFAST, MealType.LUNCH, MealType.DINNER),
         description = "Thin slices of beef marinated in soy sauce, pear and garlic, then seared fast over high heat.",
+        prepAhead = "Marinate the beef the night before for the most flavour.",
         categories = setOf(MAIN_DISH),
         minutes = 50, servings = 4,
         ingredients = listOf(

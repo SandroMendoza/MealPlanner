@@ -13,7 +13,9 @@ CREATE TABLE RecipeEntity (
     -- Fingerprint of the built-in recipe content this row was last written from. NULL for
     -- recipes the user created or edited, which built-in updates leave alone. 'legacy' marks
     -- built-in rows written before fingerprints were kept.
-    builtInFingerprint TEXT
+    builtInFingerprint TEXT,
+    -- Work to do the day before cooking, shown on the recipe and in the evening prep reminder.
+    prepAhead TEXT
 );
 
 -- One row holding the fingerprint of the whole built-in recipe set last applied, so the
@@ -100,21 +102,21 @@ WHERE RecipeEntity.isDeleted = 0
 ORDER BY InstructionEntity.recipeId, InstructionEntity.stepNumber;
 
 insertRecipe:
-INSERT INTO RecipeEntity(id, name, description, category, preparationTimeMinutes, servings, imageUrl, isDeleted, isUserCreated, cuisine, builtInFingerprint)
-VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?);
+INSERT INTO RecipeEntity(id, name, description, category, preparationTimeMinutes, servings, imageUrl, isDeleted, isUserCreated, cuisine, builtInFingerprint, prepAhead)
+VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?);
 
 updateRecipe:
 UPDATE RecipeEntity
-SET name = ?, description = ?, category = ?, preparationTimeMinutes = ?, servings = ?, imageUrl = ?, cuisine = ?, builtInFingerprint = NULL
+SET name = ?, description = ?, category = ?, preparationTimeMinutes = ?, servings = ?, imageUrl = ?, cuisine = ?, prepAhead = ?, builtInFingerprint = NULL
 WHERE id = ?;
 
 selectUneditedBuiltInRecipes:
-SELECT id, name, imageUrl, builtInFingerprint FROM RecipeEntity
+SELECT id, name, imageUrl, builtInFingerprint, isFavorite FROM RecipeEntity
 WHERE isUserCreated = 0 AND isDeleted = 0 AND builtInFingerprint IS NOT NULL;
 
 updateBuiltInRecipe:
 UPDATE RecipeEntity
-SET description = ?, category = ?, preparationTimeMinutes = ?, servings = ?, cuisine = ?, builtInFingerprint = ?
+SET description = ?, category = ?, preparationTimeMinutes = ?, servings = ?, cuisine = ?, prepAhead = ?, builtInFingerprint = ?
 WHERE id = ?;
 
 selectBuiltInRecipesFingerprint:

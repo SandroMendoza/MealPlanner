@@ -21,7 +21,8 @@ object RecipeMapper {
             isFavorite = dto.isFavorite,
             isUserCreated = dto.isUserCreated,
             cuisines = dto.cuisines,
-            mealTypes = dto.mealTypes
+            mealTypes = dto.mealTypes,
+            prepAhead = dto.prepAhead
         )
     }
 
@@ -43,7 +44,8 @@ object RecipeMapper {
             isFavorite = domain.isFavorite,
             isUserCreated = domain.isUserCreated,
             cuisines = domain.cuisines,
-            mealTypes = domain.mealTypes
+            mealTypes = domain.mealTypes,
+            prepAhead = domain.prepAhead
         )
     }
 

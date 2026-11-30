@@ -30,7 +30,8 @@ data class RecipeFormContent(
     val servings: String,
     val imageUrl: String,
     val ingredients: List<IngredientFormRow>,
-    val instructions: List<String>
+    val instructions: List<String>,
+    val prepAhead: String = ""
 )
 
 data class RecipeFormUiState(
@@ -51,6 +52,7 @@ data class RecipeFormUiState(
     val imageUrl: String = "",
     val ingredients: List<IngredientFormRow> = emptyList(),
     val instructions: List<InstructionFormRow> = emptyList(),
+    val prepAhead: String = "",
     val availableIngredients: List<Ingredient> = emptyList(),
     val existingRecipeNames: List<String> = emptyList()
 ) {
@@ -65,7 +67,8 @@ data class RecipeFormUiState(
             servings = servings,
             imageUrl = imageUrl,
             ingredients = ingredients,
-            instructions = instructions.map { it.description }.filter { it.isNotBlank() }
+            instructions = instructions.map { it.description }.filter { it.isNotBlank() },
+            prepAhead = prepAhead
         )
 
     val hasUnsavedChanges: Boolean

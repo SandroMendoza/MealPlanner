@@ -25,6 +25,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material.icons.filled.AcUnit
 import androidx.compose.material.icons.filled.AccessTime
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
@@ -322,6 +323,10 @@ private fun ColumnScope.RecipeDetailBody(
         item {
             if (showSummary) {
                 RecipeDetailSummary(recipe, Modifier.padding(top = spacing.lg))
+            }
+
+            recipe.prepAhead?.takeIf { it.isNotBlank() }?.let { note ->
+                PrepAheadNote(note, Modifier.padding(top = spacing.lg))
             }
 
             if (recipe.ingredients.isNotEmpty()) Row(
@@ -683,5 +688,36 @@ private fun RecipeDetailMetaItem(icon: androidx.compose.ui.graphics.vector.Image
             modifier = Modifier.size(MealPlannerTokens.iconSize.sm)
         )
         Text(text = text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+private fun PrepAheadNote(note: String, modifier: Modifier = Modifier) {
+    val spacing = MealPlannerTokens.spacing
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.tertiaryContainer, MaterialTheme.shapes.medium)
+            .padding(spacing.md),
+        horizontalArrangement = Arrangement.spacedBy(spacing.md),
+        verticalAlignment = Alignment.Top
+    ) {
+        Icon(
+            imageVector = Icons.Filled.AcUnit,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onTertiaryContainer
+        )
+        Column(verticalArrangement = Arrangement.spacedBy(spacing.xxs)) {
+            Text(
+                text = LocalStrings.current.prepAhead.title,
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onTertiaryContainer
+            )
+            Text(
+                text = note,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onTertiaryContainer
+            )
+        }
     }
 }
