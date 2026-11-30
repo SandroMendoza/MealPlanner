@@ -1,5 +1,7 @@
 package com.meal.data.datasource
 
+import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
+import com.meal.data.db.MealPlannerDatabase
 import com.meal.data.inMemoryDatabase
 import com.meal.data.model.RecipeDto
 import com.meal.data.repository.RecipeRepositoryImpl
@@ -25,9 +27,10 @@ class BuiltInRecipeUpdateTest {
 
     private var adoboMinutes = 60
     private var adoboSteps = listOf("Marinate", "Simmer")
+    private var adoboPrepAhead: String? = null
 
     private fun builtIns(): List<RecipeDto> = listOf(
-        builtIn("Chicken Adobo", "adobo", adoboMinutes, adoboSteps),
+        builtIn("Chicken Adobo", "adobo", adoboMinutes, adoboSteps).copy(prepAhead = adoboPrepAhead),
         builtIn("Pancit Canton", "pancit", 30, listOf("Boil", "Fry")),
     )
 
@@ -69,6 +72,67 @@ class BuiltInRecipeUpdateTest {
     }
 
     @Test
+    fun aPrepNoteAddedToABuiltInRecipeReachesTheStoredRecipe() = runTest {
+        val before = recipeNamed("Chicken Adobo")
+        assertEquals(null, before.prepAhead)
+
+        adoboPrepAhead = "Marinate the chicken overnight."
+        val after = recipeNamed("Chicken Adobo")
+
+        assertEquals(before.id, after.id)
+        assertEquals("Marinate the chicken overnight.", after.prepAhead)
+    }
+
+    @Test
+    fun twoStoredCopiesOfABuiltInRecipeAreBothUpdated() = runTest {
+        val original = recipeNamed("Chicken Adobo")
+        // The copy has no photo, so it is a different row that still matches the built-in recipe
+        // by name, and the duplicate merge leaves it alone.
+        val copyId = Uuid.random().toString()
+        database.recipeQueries.insertRecipe(
+            copyId, original.name, null, "MAIN_DISH", 60, 4, null, 0, null,
+            database.recipeQueries.selectRecipeById(original.id.toString()).executeAsOne().builtInFingerprint, null
+        )
+
+        adoboPrepAhead = "Marinate the chicken overnight."
+        val copies = repository.getAllRecipes().first().filter { it.name == "Chicken Adobo" }
+
+        assertEquals(2, copies.size)
+        assertTrue(copies.all { it.prepAhead == "Marinate the chicken overnight." && it.ingredients.size == 1 })
+    }
+
+    @Test
+    fun aRecipeWithoutAPrepNoteKeepsItsFingerprint() {
+        val adobo = builtIn("Chicken Adobo", "adobo", 60, listOf("Marinate", "Simmer"))
+
+        assertEquals(builtInFingerprint(adobo), builtInFingerprint(adobo.copy(prepAhead = null)))
+        assertTrue(builtInFingerprint(adobo) != builtInFingerprint(adobo.copy(prepAhead = "Marinate overnight.")))
+    }
+
+    @Test
+    fun aUsersOwnPrepNoteIsKeptAcrossBuiltInUpdates() = runTest {
+        val seeded = recipeNamed("Chicken Adobo")
+        repository.updateRecipe(seeded.copy(prepAhead = "Thaw the chicken in the fridge."))
+
+        adoboPrepAhead = "Marinate the chicken overnight."
+
+        assertEquals("Thaw the chicken in the fridge.", recipeNamed("Chicken Adobo").prepAhead)
+    }
+
+    @Test
+    fun migration14AddsAnEmptyPrepNoteColumn() {
+        val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
+        driver.execute(null, "CREATE TABLE RecipeEntity (id TEXT NOT NULL PRIMARY KEY, name TEXT NOT NULL, description TEXT, category TEXT NOT NULL, preparationTimeMinutes INTEGER NOT NULL, servings INTEGER NOT NULL, imageUrl TEXT, isDeleted INTEGER NOT NULL DEFAULT 0, isFavorite INTEGER NOT NULL DEFAULT 0, isUserCreated INTEGER NOT NULL DEFAULT 1, cuisine TEXT, builtInFingerprint TEXT)", 0)
+        driver.execute(null, "INSERT INTO RecipeEntity(id, name, category, preparationTimeMinutes, servings) VALUES ('r', 'Adobo', 'MAIN_DISH', 60, 4)", 0)
+
+        MealPlannerDatabase.Schema.migrate(driver, 14, 15)
+
+        val row = MealPlannerDatabase(driver).recipeQueries.selectRecipeById("r").executeAsOne()
+        assertEquals("Adobo", row.name)
+        assertEquals(null, row.prepAhead)
+    }
+
+    @Test
     fun editedBuiltInRecipeIsLeftAlone() = runTest {
         val seeded = recipeNamed("Chicken Adobo")
         repository.updateRecipe(seeded.copy(servings = 8))
@@ -103,5 +167,52 @@ class BuiltInRecipeUpdateTest {
         adoboMinutes = 75
         repository.getAllRecipes().first()
         assertTrue(stored != database.recipeQueries.selectBuiltInRecipesFingerprint().executeAsOne())
+    }
+
+    // Stores a second unedited copy of a seeded built-in recipe, as two syncs racing on first
+    // launch did, and returns its id.
+    private fun storeCopyOf(name: String): String {
+        val original = database.recipeQueries.selectUneditedBuiltInRecipes().executeAsList().first { it.name == name }
+        val copyId = Uuid.random().toString()
+        database.recipeQueries.insertRecipe(
+            id = copyId,
+            name = original.name,
+            description = null,
+            category = FoodCategory.MAIN_DISH.name,
+            preparationTimeMinutes = 60,
+            servings = 4,
+            imageUrl = original.imageUrl,
+            isUserCreated = 0,
+            cuisine = null,
+            builtInFingerprint = original.builtInFingerprint,
+            prepAhead = null
+        )
+        return copyId
+    }
+
+    @Test
+    fun duplicateBuiltInRecipeIsMergedIntoTheFavouriteCopyWithItsMealPlanEntries() = runTest {
+        val original = recipeNamed("Chicken Adobo")
+        val copyId = storeCopyOf("Chicken Adobo")
+        repository.setFavorite(Uuid.parse(copyId), true)
+        database.mealSlotQueries.insertSlot("slot-1", "2026-12-01", MealType.DINNER.name, original.id.toString())
+
+        val adobos = repository.getAllRecipes().first().filter { it.name == "Chicken Adobo" }
+
+        assertEquals(listOf(copyId), adobos.map { it.id.toString() })
+        assertTrue(adobos.single().isFavorite)
+        val slot = database.mealSlotQueries.selectSlotsForWeek("2026-12-01", "2026-12-01").executeAsOne()
+        assertEquals(copyId, slot.recipeId)
+    }
+
+    @Test
+    fun editedCopyOfABuiltInRecipeIsNotMerged() = runTest {
+        val original = recipeNamed("Chicken Adobo")
+        val copyId = storeCopyOf("Chicken Adobo")
+        repository.updateRecipe(original.copy(servings = 8))
+
+        val adobos = repository.getAllRecipes().first().filter { it.name == "Chicken Adobo" }
+
+        assertEquals(setOf(original.id.toString(), copyId), adobos.map { it.id.toString() }.toSet())
     }
 }

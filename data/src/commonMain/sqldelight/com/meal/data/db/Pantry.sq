@@ -1,0 +1,33 @@
+-- An ingredient the user has at home. addedOn and expiresOn are ISO dates (YYYY-MM-DD);
+-- expiresOn is null when the user has not set one.
+CREATE TABLE PantryItemEntity (
+    ingredientId TEXT NOT NULL PRIMARY KEY,
+    addedOn TEXT NOT NULL,
+    expiresOn TEXT,
+    FOREIGN KEY (ingredientId) REFERENCES IngredientEntity(id)
+);
+
+selectAllPantryItems:
+SELECT
+    IngredientEntity.id,
+    IngredientEntity.name,
+    IngredientEntity.category,
+    IngredientEntity.imageUri,
+    IngredientEntity.isStaple,
+    PantryItemEntity.addedOn,
+    PantryItemEntity.expiresOn
+FROM PantryItemEntity
+JOIN IngredientEntity ON IngredientEntity.id = PantryItemEntity.ingredientId
+ORDER BY IngredientEntity.name;
+
+insertPantryItem:
+INSERT OR IGNORE INTO PantryItemEntity(ingredientId, addedOn) VALUES (?, ?);
+
+changes:
+SELECT changes();
+
+deletePantryItem:
+DELETE FROM PantryItemEntity WHERE ingredientId = ?;
+
+setExpiresOn:
+UPDATE PantryItemEntity SET expiresOn = :expiresOn WHERE ingredientId = :ingredientId;

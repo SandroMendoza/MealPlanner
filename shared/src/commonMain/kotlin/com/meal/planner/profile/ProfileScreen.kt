@@ -24,6 +24,7 @@ import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.automirrored.filled.ReceiptLong
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.Kitchen
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Settings
@@ -61,6 +62,7 @@ fun ProfileScreen(
     onFavoritesClick: () -> Unit,
     onSpendingReportsClick: () -> Unit,
     onIngredientsClick: () -> Unit,
+    onPantryClick: () -> Unit,
     onSettingsClick: () -> Unit,
     viewModel: ProfileViewModel = koinViewModel()
 ) {
@@ -80,6 +82,7 @@ fun ProfileScreen(
                 onFavoritesClick = onFavoritesClick,
                 onSpendingReportsClick = onSpendingReportsClick,
                 onIngredientsClick = onIngredientsClick,
+                onPantryClick = onPantryClick,
                 onSettingsClick = onSettingsClick
             )
         }
@@ -205,6 +208,7 @@ private fun ProfileLinks(
     onFavoritesClick: () -> Unit,
     onSpendingReportsClick: () -> Unit,
     onIngredientsClick: () -> Unit,
+    onPantryClick: () -> Unit,
     onSettingsClick: () -> Unit
 ) {
     Column {
@@ -216,6 +220,8 @@ private fun ProfileLinks(
         ProfileNavRow(label = LocalStrings.current.spendingReports, icon = Icons.AutoMirrored.Filled.ReceiptLong, onClick = onSpendingReportsClick)
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         ProfileNavRow(label = LocalStrings.current.ingredientsScreen.title, icon = Icons.Default.Kitchen, onClick = onIngredientsClick)
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        ProfileNavRow(label = LocalStrings.current.pantryScreen.title, icon = Icons.Default.Inventory2, onClick = onPantryClick)
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         ProfileNavRow(label = LocalStrings.current.settings, icon = Icons.Default.Settings, onClick = onSettingsClick)
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)

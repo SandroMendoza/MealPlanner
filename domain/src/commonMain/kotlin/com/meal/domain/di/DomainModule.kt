@@ -4,6 +4,7 @@ import com.meal.domain.repository.IngredientRepository
 import com.meal.domain.repository.MealPlanRepository
 import com.meal.domain.repository.MealReminderRepository
 import com.meal.domain.repository.OnboardingRepository
+import com.meal.domain.repository.PantryRepository
 import com.meal.domain.repository.RecipeRepository
 import com.meal.domain.repository.SettingsRepository
 import com.meal.domain.repository.ShoppingGroupRepository
@@ -21,6 +22,15 @@ import com.meal.domain.usecase.DeleteRecipeUseCase
 import com.meal.domain.usecase.DeleteShoppingGroupUseCase
 import com.meal.domain.usecase.GenerateShoppingListUseCase
 import com.meal.domain.usecase.AddIngredientsUseCase
+import com.meal.domain.usecase.AddToPantryUseCase
+import com.meal.domain.usecase.GetPantryItemsUseCase
+import com.meal.domain.usecase.RemoveFromPantryUseCase
+import com.meal.domain.usecase.SuggestPantryRecipesUseCase
+import com.meal.domain.usecase.SetPantryExpiryUseCase
+import com.meal.domain.usecase.GetDailyRemindersUseCase
+import com.meal.domain.usecase.UpdateDailyReminderUseCase
+import com.meal.domain.repository.DailyReminderRepository
+import com.meal.domain.service.DailyReminderScheduler
 import com.meal.domain.usecase.GetAllIngredientsUseCase
 import com.meal.domain.usecase.SetIngredientImageUseCase
 import com.meal.domain.usecase.SetIngredientStapleUseCase
@@ -142,6 +152,27 @@ val domainModule = module {
     }
     factory {
         SetIngredientStapleUseCase(get<IngredientRepository>())
+    }
+    factory {
+        GetPantryItemsUseCase(get<PantryRepository>())
+    }
+    factory {
+        AddToPantryUseCase(get<PantryRepository>())
+    }
+    factory {
+        RemoveFromPantryUseCase(get<PantryRepository>())
+    }
+    factory {
+        SuggestPantryRecipesUseCase(get<RecipeRepository>(), get<PantryRepository>())
+    }
+    factory {
+        SetPantryExpiryUseCase(get<PantryRepository>())
+    }
+    factory {
+        GetDailyRemindersUseCase(get<DailyReminderRepository>())
+    }
+    factory {
+        UpdateDailyReminderUseCase(get<DailyReminderRepository>(), get<DailyReminderScheduler>())
     }
     factory {
         GetUserProfileUseCase(get<UserProfileRepository>())

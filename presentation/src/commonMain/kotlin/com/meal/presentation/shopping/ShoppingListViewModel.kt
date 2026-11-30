@@ -9,6 +9,7 @@ import com.meal.domain.strings.Strings
 import com.meal.domain.strings.englishStrings
 import com.meal.domain.strings.strings
 import com.meal.domain.usecase.AddShoppingListItemUseCase
+import com.meal.domain.usecase.AddToPantryUseCase
 import com.meal.domain.usecase.AssignItemToGroupUseCase
 import com.meal.domain.usecase.CreateShoppingGroupUseCase
 import com.meal.domain.usecase.DeleteShoppingGroupUseCase
@@ -55,6 +56,7 @@ class ShoppingListViewModel(
     private val setShoppingItemsAtHomeUseCase: SetShoppingItemsAtHomeUseCase,
     private val getCollapsedShoppingSectionsUseCase: GetCollapsedShoppingSectionsUseCase,
     private val setShoppingSectionCollapsedUseCase: SetShoppingSectionCollapsedUseCase,
+    private val addToPantryUseCase: AddToPantryUseCase,
     private val ttsSpeaker: TtsSpeaker
 ) : ViewModel() {
 
@@ -193,6 +195,23 @@ class ShoppingListViewModel(
             setShoppingItemsAtHomeUseCase.execute(selected.map { it.name }, toAtHome)
         }
         clearSelection()
+    }
+
+    /**
+     * Puts the checked items to buy in the pantry. Pantry staples are left out, because they
+     * always count as at home.
+     */
+    fun putCheckedInPantry() {
+        val names = _uiState.value.checkedToPutAway.map { it.name }
+        if (names.isEmpty()) return
+        viewModelScope.launch {
+            val added = addToPantryUseCase.execute(names, today())
+            _uiState.value = _uiState.value.copy(putAwayCount = added)
+        }
+    }
+
+    fun dismissPutAwayMessage() {
+        _uiState.value = _uiState.value.copy(putAwayCount = null)
     }
 
     /** Adds the item, and puts it in the group with [groupId] when one is given. */

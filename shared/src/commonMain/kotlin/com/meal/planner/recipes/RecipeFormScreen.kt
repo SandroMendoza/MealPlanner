@@ -182,6 +182,13 @@ fun RecipeFormScreen(
                 label = { Text(LocalStrings.current.recipeFormDescription) },
                 modifier = Modifier.fillMaxWidth()
             )
+            OutlinedTextField(
+                value = uiState.prepAhead,
+                onValueChange = viewModel::updatePrepAhead,
+                label = { Text(LocalStrings.current.prepAhead.fieldLabel) },
+                supportingText = { Text(LocalStrings.current.prepAhead.fieldHint) },
+                modifier = Modifier.fillMaxWidth()
+            )
 
             SectionLabel(LocalStrings.current.category)
             LazyRow(horizontalArrangement = Arrangement.spacedBy(spacing.sm)) {

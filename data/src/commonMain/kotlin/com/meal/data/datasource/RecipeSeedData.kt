@@ -85,6 +85,7 @@ object RecipeSeedData {
             image = "pork_barbecue",
             mealTypes = setOf(MealType.LUNCH, MealType.DINNER, MealType.SNACK),
             description = "Sweet and savoury pork skewers marinated overnight and grilled with a sticky glaze.",
+            prepAhead = "Marinate the pork the day before so it can sit in the fridge overnight.",
             categories = setOf(MAIN_DISH, SIDE_DISH),
             minutes = 300, servings = 6,
             ingredients = listOf(
@@ -313,6 +314,7 @@ object RecipeSeedData {
             image = "lechon_kawali",
             mealTypes = setOf(MealType.BREAKFAST, MealType.LUNCH, MealType.DINNER, MealType.SNACK),
             description = "Boiled then deep-fried pork belly with crackling skin and juicy meat.",
+            prepAhead = "Boil the pork belly the day before and leave it uncovered in the fridge overnight so the skin dries out.",
             categories = setOf(MAIN_DISH, SIDE_DISH),
             minutes = 150, servings = 4,
             ingredients = listOf(
@@ -637,6 +639,7 @@ object RecipeSeedData {
             image = "daing_na_bangus",
             mealTypes = setOf(MealType.BREAKFAST, MealType.LUNCH, MealType.DINNER),
             description = "Milkfish marinated overnight in garlic and vinegar, then fried until crisp.",
+            prepAhead = "Put the milkfish in its garlic and vinegar marinade the night before.",
             categories = setOf(MAIN_DISH),
             minutes = 270, servings = 4,
             ingredients = listOf(
@@ -961,6 +964,7 @@ object RecipeSeedData {
             image = "beef_tapa",
             mealTypes = setOf(MealType.BREAKFAST, MealType.LUNCH, MealType.DINNER),
             description = "Sweet and garlicky cured beef, the centre of a classic tapsilog breakfast.",
+            prepAhead = "Marinate the beef the night before for the most flavour.",
             categories = setOf(MAIN_DISH),
             minutes = 270, servings = 4,
             ingredients = listOf(

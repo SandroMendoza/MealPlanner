@@ -333,6 +333,7 @@ internal fun thaiRecipes(): List<RecipeDto> = listOf(
         image = "thai_grilled_chicken",
         mealTypes = setOf(MealType.LUNCH, MealType.DINNER, MealType.SNACK),
         description = "Chicken marinated in garlic, lemongrass, cilantro and fish sauce, then grilled until charred.",
+        prepAhead = "Marinate the chicken the night before for the most flavour.",
         categories = setOf(MAIN_DISH),
         minutes = 75, servings = 4,
         ingredients = listOf(
@@ -540,6 +541,7 @@ internal fun thaiRecipes(): List<RecipeDto> = listOf(
         image = "mango_sticky_rice",
         mealTypes = setOf(MealType.SNACK),
         description = "Sweet coconut sticky rice served with ripe mango and a salty coconut cream sauce.",
+        prepAhead = "Soak the glutinous rice in water overnight.",
         categories = setOf(DESSERT),
         minutes = 290, servings = 4,
         ingredients = listOf(

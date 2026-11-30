@@ -345,6 +345,7 @@ internal fun indianRecipes(): List<RecipeDto> = listOf(
         image = "tandoori_chicken",
         mealTypes = setOf(MealType.LUNCH, MealType.DINNER, MealType.SNACK),
         description = "Chicken legs marinated in spiced yogurt and roasted hot until charred at the edges.",
+        prepAhead = "Coat the chicken in the yogurt marinade the day before and leave it in the fridge overnight.",
         categories = setOf(MAIN_DISH, SIDE_DISH),
         minutes = 200, servings = 4,
         ingredients = listOf(
@@ -377,6 +378,7 @@ internal fun indianRecipes(): List<RecipeDto> = listOf(
         image = "dal_makhani",
         mealTypes = setOf(MealType.LUNCH, MealType.DINNER),
         description = "Black lentils and kidney beans slow-cooked into a rich, buttery and creamy dal.",
+        prepAhead = "Soak the lentils and kidney beans in cold water overnight.",
         categories = setOf(MAIN_DISH, SIDE_DISH),
         minutes = 615, servings = 6,
         ingredients = listOf(

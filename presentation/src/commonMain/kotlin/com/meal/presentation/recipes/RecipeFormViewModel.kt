@@ -77,7 +77,8 @@ class RecipeFormViewModel(
                     },
                     instructions = recipe.instructions
                         .sortedBy { it.stepNumber }
-                        .map { InstructionFormRow(it.description) }
+                        .map { InstructionFormRow(it.description) },
+                    prepAhead = recipe.prepAhead.orEmpty()
                 ).let { it.copy(initialContent = it.content) }
             } else {
                 _uiState.value.copy(isLoading = false, errorMessage = "Recipe not found")
@@ -91,6 +92,10 @@ class RecipeFormViewModel(
 
     fun updateDescription(value: String) {
         _uiState.value = _uiState.value.copy(description = value)
+    }
+
+    fun updatePrepAhead(value: String) {
+        _uiState.value = _uiState.value.copy(prepAhead = value)
     }
 
     fun toggleCategory(value: FoodCategory) {
@@ -203,7 +208,8 @@ class RecipeFormViewModel(
                         },
                     instructions = current.instructions
                         .filter { it.description.isNotBlank() }
-                        .mapIndexed { index, row -> Instruction(index + 1, row.description) }
+                        .mapIndexed { index, row -> Instruction(index + 1, row.description) },
+                    prepAhead = current.prepAhead.trim().ifEmpty { null }
                 )
                 if (recipeId != null) {
                     updateRecipeUseCase.execute(recipe)

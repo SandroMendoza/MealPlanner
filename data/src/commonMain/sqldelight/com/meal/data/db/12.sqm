@@ -1,0 +1,6 @@
+CREATE TABLE PantryItemEntity (
+    ingredientId TEXT NOT NULL PRIMARY KEY,
+    addedOn TEXT NOT NULL,
+    expiresOn TEXT,
+    FOREIGN KEY (ingredientId) REFERENCES IngredientEntity(id)
+);

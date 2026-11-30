@@ -52,6 +52,7 @@ internal fun mexicanRecipes(): List<RecipeDto> = listOf(
         image = "tacos_al_pastor",
         mealTypes = setOf(MealType.LUNCH, MealType.DINNER, MealType.SNACK),
         description = "Thin slices of chilli-marinated pork seared until charred, served in tortillas with pineapple and onion.",
+        prepAhead = "Marinate the pork the night before for the most flavour.",
         categories = setOf(MAIN_DISH),
         minutes = 180, servings = 6,
         ingredients = listOf(
@@ -281,6 +282,7 @@ internal fun mexicanRecipes(): List<RecipeDto> = listOf(
         image = "cochinita_pibil",
         mealTypes = setOf(MealType.BREAKFAST, MealType.LUNCH, MealType.DINNER),
         description = "Pork shoulder marinated in annatto and citrus, slow-roasted in banana leaves until it falls apart.",
+        prepAhead = "Coat the pork in the achiote paste the day before and leave it in the fridge overnight.",
         categories = setOf(MAIN_DISH),
         minutes = 450, servings = 6,
         ingredients = listOf(

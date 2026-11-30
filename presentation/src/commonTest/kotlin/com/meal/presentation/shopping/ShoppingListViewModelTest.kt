@@ -7,6 +7,7 @@ import com.meal.domain.model.ShoppingGroup
 import com.meal.domain.model.enums.MealType
 import com.meal.domain.model.enums.MeasurementUnit
 import com.meal.domain.usecase.AddShoppingListItemUseCase
+import com.meal.domain.usecase.AddToPantryUseCase
 import com.meal.domain.usecase.AssignItemToGroupUseCase
 import com.meal.domain.usecase.CreateShoppingGroupUseCase
 import com.meal.domain.usecase.DeleteShoppingGroupUseCase
@@ -28,6 +29,7 @@ import com.meal.presentation.common.today
 import com.meal.presentation.common.weekEndFor
 import com.meal.presentation.fakes.FakeIngredientRepository
 import com.meal.presentation.fakes.FakeMealPlanRepository
+import com.meal.presentation.fakes.FakePantryRepository
 import com.meal.presentation.fakes.FakeRecipeRepository
 import com.meal.presentation.fakes.FakeSettingsRepository
 import com.meal.presentation.fakes.FakeShoppingGroupRepository
@@ -65,6 +67,7 @@ class ShoppingListViewModelTest {
     private val ingredients = FakeIngredientRepository(listOf(Ingredient(Uuid.random(), "Rice")))
     private val settings = FakeSettingsRepository()
     private val tts = FakeTtsSpeaker()
+    private val pantry = FakePantryRepository()
 
     private val weekStart = currentWeekSunday()
     private val weekEnd = weekEndFor(weekStart)
@@ -92,6 +95,7 @@ class ShoppingListViewModelTest {
         SetShoppingItemsAtHomeUseCase(shopping),
         GetCollapsedShoppingSectionsUseCase(groups),
         SetShoppingSectionCollapsedUseCase(groups),
+        AddToPantryUseCase(pantry),
         tts
     )
 
@@ -528,6 +532,27 @@ class ShoppingListViewModelTest {
         vm.toggleReadAloud()
         assertEquals(1, tts.stopCount)
         assertFalse(vm.state.value.isSpeaking)
+    }
+
+    @Test
+    fun puttingCheckedItemsAwayAddsThemToThePantry() {
+        shopping.setItems(
+            weekStart,
+            weekEnd,
+            listOf(
+                shoppingItem("rice", name = "Rice", checked = true),
+                shoppingItem("eggs", name = "Eggs"),
+                shoppingItem("salt", name = "Salt", checked = true, atHome = true)
+            )
+        )
+        val vm = viewModel()
+
+        vm.putCheckedInPantry()
+
+        assertEquals(listOf("Rice"), pantry.items.value.map { it.ingredient.name })
+        assertEquals(1, vm.state.value.putAwayCount)
+        vm.dismissPutAwayMessage()
+        assertNull(vm.state.value.putAwayCount)
     }
 
     @Test
