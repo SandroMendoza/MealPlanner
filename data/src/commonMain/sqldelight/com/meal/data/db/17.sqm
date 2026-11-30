@@ -1,0 +1,13 @@
+CREATE TABLE WeekTemplateEntity (
+    id TEXT NOT NULL PRIMARY KEY,
+    name TEXT NOT NULL
+);
+
+CREATE TABLE WeekTemplateMealEntity (
+    templateId TEXT NOT NULL,
+    dayOffset INTEGER NOT NULL,
+    mealType TEXT NOT NULL,
+    recipeId TEXT NOT NULL,
+    servings INTEGER,
+    FOREIGN KEY (templateId) REFERENCES WeekTemplateEntity(id)
+);

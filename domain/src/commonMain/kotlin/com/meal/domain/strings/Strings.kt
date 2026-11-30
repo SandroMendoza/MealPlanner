@@ -171,6 +171,7 @@ data class Strings(
     val prepAhead: PrepAheadStrings,
     val servings: ServingsStrings,
     val cookLog: CookLogStrings,
+    val weekTemplates: WeekTemplateStrings,
     val instructionsSteps: String,
     val instructionsWriteAll: String,
     val instructionsWriteAllHint: String,

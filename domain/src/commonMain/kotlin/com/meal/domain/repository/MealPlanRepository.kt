@@ -11,6 +11,8 @@ import kotlin.uuid.Uuid
 interface MealPlanRepository {
     fun getMealSlotsForWeek(weekStart: LocalDate, weekEnd: LocalDate): Flow<List<MealSlot>>
     suspend fun addRecipeToSlot(date: LocalDate, mealType: MealType, recipeId: Uuid)
+    /** Adds every slot, with its id and servings, in one transaction. */
+    suspend fun addMealSlots(slots: List<MealSlot>)
     suspend fun replaceRecipeInSlot(slotId: Uuid, recipeId: Uuid)
     suspend fun setMealSlotServings(slotId: Uuid, servings: Int?)
     suspend fun removeMealSlot(slotId: Uuid)

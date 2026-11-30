@@ -29,6 +29,10 @@ class MealPlanRepositoryImpl(
         localDataSource.addRecipeToSlot(date, mealType, recipeId)
     }
 
+    override suspend fun addMealSlots(slots: List<MealSlot>) {
+        localDataSource.addSlots(slots)
+    }
+
     override suspend fun replaceRecipeInSlot(slotId: Uuid, recipeId: Uuid) {
         localDataSource.replaceRecipeInSlot(slotId, recipeId)
     }

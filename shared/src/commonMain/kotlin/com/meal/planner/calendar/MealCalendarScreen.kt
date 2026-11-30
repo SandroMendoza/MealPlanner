@@ -52,10 +52,13 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -70,6 +73,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.meal.domain.model.MealPlanEntry
+import com.meal.domain.model.WeekTemplate
 import com.meal.domain.model.ServingsScaling
 import com.meal.domain.model.enums.MealType
 import com.meal.planner.common.displayName
@@ -89,6 +93,7 @@ import com.meal.planner.theme.MealPlannerTokens
 import com.meal.presentation.calendar.CalendarViewMode
 import com.meal.presentation.calendar.MealCalendarUiState
 import com.meal.presentation.calendar.MealCalendarViewModel
+import com.meal.presentation.calendar.WeekActionMessage
 import com.meal.presentation.common.currentWeekSunday
 import com.meal.presentation.common.today
 import com.meal.presentation.common.weekNumberFor
@@ -123,16 +128,44 @@ fun MealCalendarScreen(
     val wide = LocalWideWidth.current
     val landscape = LocalWideLandscape.current
 
+    var showSaveTemplate by remember { mutableStateOf(false) }
+    var showTemplates by remember { mutableStateOf(false) }
+    var templateToRename by remember { mutableStateOf<WeekTemplate?>(null) }
+    var templateToDelete by remember { mutableStateOf<WeekTemplate?>(null) }
+    val snackbarHostState = remember { SnackbarHostState() }
+    val weekStrings = LocalStrings.current.weekTemplates
+
+    LaunchedEffect(uiState.weekActionMessage) {
+        val message = uiState.weekActionMessage ?: return@LaunchedEffect
+        snackbarHostState.showSnackbar(
+            when (message) {
+                is WeekActionMessage.MealsAdded ->
+                    if (message.count == 0) weekStrings.nothingAdded else weekStrings.mealsAdded(message.count)
+                is WeekActionMessage.TemplateSaved -> weekStrings.templateSaved(message.name)
+            }
+        )
+        viewModel.weekActionMessageShown()
+    }
+
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
-        contentWindowInsets = WindowInsets(0)
+        contentWindowInsets = WindowInsets(0),
+        snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { padding ->
         Column(modifier = Modifier.padding(padding).fillMaxSize()) {
             ScrollAwayHeader(
                 modifier = Modifier.weight(1f),
                 header = {
                     Box(modifier = if (wide) Modifier.centeredMaxWidth() else Modifier) {
-                        CalendarHeader(uiState, isCurrentWeek, selectedDate, viewModel, onPickDate = { showDatePicker = true })
+                        CalendarHeader(
+                            uiState,
+                            isCurrentWeek,
+                            selectedDate,
+                            viewModel,
+                            onPickDate = { showDatePicker = true },
+                            onSaveTemplate = { showSaveTemplate = true },
+                            onShowTemplates = { showTemplates = true }
+                        )
                     }
                 }
             ) {
@@ -164,6 +197,60 @@ fun MealCalendarScreen(
                 onDateSelected = { picked -> viewModel.goToDate(picked) },
                 onDismiss = { showDatePicker = false }
             )
+        }
+
+        if (showSaveTemplate) {
+            TemplateNameDialog(
+                title = weekStrings.saveAsTemplate,
+                initialName = "",
+                onConfirm = { name ->
+                    viewModel.saveWeekAsTemplate(name)
+                    showSaveTemplate = false
+                },
+                onDismiss = { showSaveTemplate = false }
+            )
+        }
+
+        if (showTemplates) {
+            WeekTemplatesDialog(
+                templates = uiState.templates,
+                onApply = { template ->
+                    showTemplates = false
+                    viewModel.applyTemplate(template)
+                },
+                onRename = { templateToRename = it },
+                onDelete = { templateToDelete = it },
+                onDismiss = { showTemplates = false }
+            )
+        }
+
+        templateToRename?.let { template ->
+            key(template.id) {
+                TemplateNameDialog(
+                    title = weekStrings.renameTitle,
+                    initialName = template.name,
+                    onConfirm = { name ->
+                        viewModel.renameTemplate(template, name)
+                        templateToRename = null
+                    },
+                    onDismiss = { templateToRename = null }
+                )
+            }
+        }
+
+        templateToDelete?.let { template ->
+            DeleteTemplateDialog(
+                template = template,
+                onConfirm = {
+                    viewModel.deleteTemplate(template)
+                    templateToDelete = null
+                },
+                onDismiss = { templateToDelete = null }
+            )
+        }
+
+        if (uiState.pendingWeekFill != null) {
+            AddToWeekDialog(onConfirm = viewModel::confirmWeekFill, onDismiss = viewModel::dismissWeekFill)
         }
 
         uiState.entryEditingServings?.let { entry ->
@@ -199,9 +286,12 @@ private fun CalendarHeader(
     isCurrentWeek: Boolean,
     selectedDate: LocalDate,
     viewModel: MealCalendarViewModel,
-    onPickDate: () -> Unit
+    onPickDate: () -> Unit,
+    onSaveTemplate: () -> Unit,
+    onShowTemplates: () -> Unit
 ) {
     val spacing = MealPlannerTokens.spacing
+    var weekMenuExpanded by remember { mutableStateOf(false) }
     Column {
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = spacing.sm, vertical = spacing.sm),
@@ -239,16 +329,49 @@ private fun CalendarHeader(
             }
         }
 
-        SingleChoiceSegmentedButtonRow(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = spacing.lg)
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(start = spacing.lg, end = spacing.xs),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            CalendarViewMode.entries.forEachIndexed { index, mode ->
-                SegmentedButton(
-                    selected = uiState.viewMode == mode,
-                    onClick = { viewModel.setViewMode(mode) },
-                    shape = SegmentedButtonDefaults.itemShape(index = index, count = CalendarViewMode.entries.size)
-                ) {
-                    Text(mode.label())
+            SingleChoiceSegmentedButtonRow(modifier = Modifier.weight(1f)) {
+                CalendarViewMode.entries.forEachIndexed { index, mode ->
+                    SegmentedButton(
+                        selected = uiState.viewMode == mode,
+                        onClick = { viewModel.setViewMode(mode) },
+                        shape = SegmentedButtonDefaults.itemShape(index = index, count = CalendarViewMode.entries.size)
+                    ) {
+                        Text(mode.label())
+                    }
+                }
+            }
+            Box {
+                val weekStrings = LocalStrings.current.weekTemplates
+                IconButton(onClick = { weekMenuExpanded = true }) {
+                    Icon(Icons.Filled.MoreVert, contentDescription = weekStrings.menuCd)
+                }
+                DropdownMenu(expanded = weekMenuExpanded, onDismissRequest = { weekMenuExpanded = false }) {
+                    DropdownMenuItem(
+                        text = { Text(weekStrings.repeatLastWeek) },
+                        onClick = {
+                            weekMenuExpanded = false
+                            viewModel.repeatLastWeek()
+                        }
+                    )
+                    DropdownMenuItem(
+                        text = { Text(weekStrings.saveAsTemplate) },
+                        enabled = uiState.entries.isNotEmpty(),
+                        onClick = {
+                            weekMenuExpanded = false
+                            onSaveTemplate()
+                        }
+                    )
+                    DropdownMenuItem(
+                        text = { Text(weekStrings.applyTemplate) },
+                        onClick = {
+                            weekMenuExpanded = false
+                            onShowTemplates()
+                        }
+                    )
                 }
             }
         }

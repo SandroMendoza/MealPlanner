@@ -397,6 +397,27 @@ val englishStrings = Strings(
         deleteBody = { date -> "The entry from $date is removed from this recipe's history." },
         delete = "Delete"
     ),
+    weekTemplates = WeekTemplateStrings(
+        menuCd = "Week actions",
+        repeatLastWeek = "Repeat last week",
+        saveAsTemplate = "Save week as template",
+        applyTemplate = "Apply template",
+        nameLabel = "Template name",
+        noTemplates = "No templates yet. Save a week you like to plan it again in one tap.",
+        mealCount = { count -> if (count == 1) "1 meal" else "$count meals" },
+        renameCd = "Rename template",
+        deleteCd = "Delete template",
+        renameTitle = "Rename template",
+        deleteTitle = "Delete template?",
+        deleteBody = { name -> "\"$name\" is deleted. Meals already planned from it stay in the plan." },
+        delete = "Delete",
+        addToWeekTitle = "Add to this week?",
+        addToWeekBody = "This week already has meals. The new meals are added next to them.",
+        add = "Add",
+        mealsAdded = { count -> if (count == 1) "1 meal added" else "$count meals added" },
+        nothingAdded = "No meals to add",
+        templateSaved = { name -> "Saved \"$name\"" }
+    ),
     prepAhead = PrepAheadStrings(
         title = "Prep ahead",
         fieldLabel = "Prep ahead (optional)",

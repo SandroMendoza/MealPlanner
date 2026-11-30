@@ -1,0 +1,43 @@
+-- A named set of meals that can be planned onto any week.
+CREATE TABLE WeekTemplateEntity (
+    id TEXT NOT NULL PRIMARY KEY,
+    name TEXT NOT NULL
+);
+
+-- One meal of a template. dayOffset is the day within the week, 0 being the week's first day;
+-- servings is null when the meal uses the recipe's own servings.
+CREATE TABLE WeekTemplateMealEntity (
+    templateId TEXT NOT NULL,
+    dayOffset INTEGER NOT NULL,
+    mealType TEXT NOT NULL,
+    recipeId TEXT NOT NULL,
+    servings INTEGER,
+    FOREIGN KEY (templateId) REFERENCES WeekTemplateEntity(id)
+);
+
+selectTemplatesWithMeals:
+SELECT
+    WeekTemplateEntity.id,
+    WeekTemplateEntity.name,
+    WeekTemplateMealEntity.dayOffset,
+    WeekTemplateMealEntity.mealType,
+    WeekTemplateMealEntity.recipeId,
+    WeekTemplateMealEntity.servings
+FROM WeekTemplateEntity
+LEFT JOIN WeekTemplateMealEntity ON WeekTemplateMealEntity.templateId = WeekTemplateEntity.id
+ORDER BY WeekTemplateEntity.name COLLATE NOCASE, WeekTemplateEntity.id, WeekTemplateMealEntity.dayOffset;
+
+insertTemplate:
+INSERT INTO WeekTemplateEntity(id, name) VALUES (?, ?);
+
+insertTemplateMeal:
+INSERT INTO WeekTemplateMealEntity(templateId, dayOffset, mealType, recipeId, servings) VALUES (?, ?, ?, ?, ?);
+
+renameTemplate:
+UPDATE WeekTemplateEntity SET name = :name WHERE id = :id;
+
+deleteTemplate:
+DELETE FROM WeekTemplateEntity WHERE id = ?;
+
+deleteTemplateMeals:
+DELETE FROM WeekTemplateMealEntity WHERE templateId = ?;

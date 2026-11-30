@@ -17,6 +17,7 @@ import com.meal.data.datasource.ShoppingGroupLocalDataSource
 import com.meal.data.datasource.ShoppingListLocalDataSource
 import com.meal.data.datasource.UserProfileLocalDataSource
 import com.meal.data.datasource.WeekNoteLocalDataSource
+import com.meal.data.datasource.WeekTemplateLocalDataSource
 import com.meal.data.db.DatabaseDriverFactory
 import com.meal.data.db.MealPlannerDatabase
 import com.meal.data.repository.CookLogRepositoryImpl
@@ -31,6 +32,7 @@ import com.meal.data.repository.ShoppingGroupRepositoryImpl
 import com.meal.data.repository.ShoppingListRepositoryImpl
 import com.meal.data.repository.UserProfileRepositoryImpl
 import com.meal.data.repository.WeekNoteRepositoryImpl
+import com.meal.data.repository.WeekTemplateRepositoryImpl
 import com.meal.domain.repository.CookLogRepository
 import com.meal.domain.repository.IngredientRepository
 import com.meal.domain.repository.MealPlanRepository
@@ -43,6 +45,7 @@ import com.meal.domain.repository.ShoppingGroupRepository
 import com.meal.domain.repository.ShoppingListRepository
 import com.meal.domain.repository.UserProfileRepository
 import com.meal.domain.repository.WeekNoteRepository
+import com.meal.domain.repository.WeekTemplateRepository
 import org.koin.dsl.module
 
 val dataModule = module {
@@ -62,6 +65,7 @@ val dataModule = module {
     single { PantryLocalDataSource(get()) }
     single { DailyReminderLocalDataSource(get()) }
     single { CookLogLocalDataSource(get()) }
+    single { WeekTemplateLocalDataSource(get()) }
 
     single <RecipeRepository> {
         RecipeRepositoryImpl(
@@ -80,4 +84,5 @@ val dataModule = module {
     single <PantryRepository> { PantryRepositoryImpl(get()) }
     single <DailyReminderRepository> { DailyReminderRepositoryImpl(get()) }
     single <CookLogRepository> { CookLogRepositoryImpl(get()) }
+    single <WeekTemplateRepository> { WeekTemplateRepositoryImpl(get()) }
 }
