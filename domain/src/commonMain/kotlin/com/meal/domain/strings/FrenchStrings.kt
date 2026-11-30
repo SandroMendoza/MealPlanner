@@ -329,6 +329,7 @@ val frenchStrings = Strings(
         stapleHint = "Apparaît dans la section Produits de base de la liste de courses.",
         removeFromListCd = { name -> "Retirer $name" }
     ),
+    pantryScreen = englishStrings.pantryScreen,
     instructionsSteps = "Étapes",
     instructionsWriteAll = "Tout écrire",
     instructionsWriteAllHint = "Une étape par ligne",
@@ -544,6 +545,7 @@ val frenchStrings = Strings(
                 "Touchez la maison sur un ingrédient pour en faire un produit de base. Les produits de base commencent sous Produits de base dans la liste de courses."
             )
         ),
+        englishPantryGuideSection,
         GuideSection(
             title = "Dépenses",
             items = listOf(

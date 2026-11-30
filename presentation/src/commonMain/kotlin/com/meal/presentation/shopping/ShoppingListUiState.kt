@@ -51,8 +51,14 @@ data class ShoppingListUiState(
     val collapsedSectionKeys: Set<String> = emptySet(),
     val currencySymbol: String = "$",
     val readAloudAvailable: Boolean = false,
-    val isSpeaking: Boolean = false
+    val isSpeaking: Boolean = false,
+    /** How many items the last "put away" added to the pantry, shown once; null when there is nothing to show. */
+    val putAwayCount: Int? = null
 ) {
+    /** Checked items to buy, which "put away" moves into the pantry. */
+    val checkedToPutAway: List<ShoppingListItem>
+        get() = items.filter { it.checked && !it.atHome }
+
     val isEmpty: Boolean
         get() = !isLoading && items.isEmpty() && errorMessage == null
 
