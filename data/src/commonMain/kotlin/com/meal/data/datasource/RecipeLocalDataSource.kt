@@ -83,10 +83,18 @@ class RecipeLocalDataSource(
                 preparationTimeMinutes = seed.preparationTimeMinutes.toLong(),
                 servings = seed.servings.toLong(),
                 cuisine = encodeCuisines(seed.cuisines),
+                prepAhead = seed.prepAhead,
                 builtInFingerprint = fingerprint,
                 id = row.id
             )
-            replaceChildren(seed.copy(id = Uuid.parse(row.id)))
+            // Several stored rows can match one built-in recipe, so each gets ingredient rows
+            // with ids of its own.
+            replaceChildren(
+                seed.copy(
+                    id = Uuid.parse(row.id),
+                    ingredients = seed.ingredients.map { it.copy(id = Uuid.random()) }
+                )
+            )
         }
     }
 
@@ -130,6 +138,7 @@ class RecipeLocalDataSource(
                 servings = dto.servings.toLong(),
                 imageUrl = dto.imageUrl,
                 cuisine = encodeCuisines(dto.cuisines),
+                prepAhead = dto.prepAhead,
                 id = dto.id.toString()
             )
             replaceChildren(dto)
@@ -156,7 +165,8 @@ class RecipeLocalDataSource(
                 imageUrl = dto.imageUrl,
                 isUserCreated = if (dto.isUserCreated) 1 else 0,
                 cuisine = encodeCuisines(dto.cuisines),
-                builtInFingerprint = builtInFingerprint
+                builtInFingerprint = builtInFingerprint,
+                prepAhead = dto.prepAhead
             )
             replaceChildren(dto)
         }
@@ -265,7 +275,8 @@ class RecipeLocalDataSource(
             instructions = instructions,
             isFavorite = row.isFavorite != 0L,
             isUserCreated = row.isUserCreated != 0L,
-            cuisines = decodeCuisines(row.cuisine)
+            cuisines = decodeCuisines(row.cuisine),
+            prepAhead = row.prepAhead
         )
     }
 }

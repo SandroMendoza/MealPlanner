@@ -331,6 +331,7 @@ val spanishStrings = Strings(
         removeFromListCd = { name -> "Quitar $name" }
     ),
     pantryScreen = englishStrings.pantryScreen,
+    prepAhead = englishStrings.prepAhead,
     instructionsSteps = "Pasos",
     instructionsWriteAll = "Escribir todo",
     instructionsWriteAllHint = "Un paso por línea",
@@ -547,6 +548,7 @@ val spanishStrings = Strings(
             )
         ),
         englishPantryGuideSection,
+        englishPrepAheadGuideSection,
         GuideSection(
             title = "Gastos",
             items = listOf(

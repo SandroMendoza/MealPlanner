@@ -33,6 +33,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.material.icons.filled.AcUnit
 import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.meal.domain.model.DailyReminderKind
@@ -217,8 +218,10 @@ fun NotificationSettingsScreen(
 @Composable
 private fun DailyReminderKind.label(): String = when (this) {
     DailyReminderKind.PANTRY_EXPIRY -> LocalStrings.current.pantryScreen.reminderSetting
+    DailyReminderKind.PREP_AHEAD -> LocalStrings.current.prepAhead.reminderSetting
 }
 
 private fun DailyReminderKind.icon(): ImageVector = when (this) {
     DailyReminderKind.PANTRY_EXPIRY -> Icons.Default.Inventory2
+    DailyReminderKind.PREP_AHEAD -> Icons.Default.AcUnit
 }

@@ -361,6 +361,14 @@ val englishStrings = Strings(
         reminderBody = { names -> "Use $names by tomorrow." },
         reminderSetting = "Expiring pantry items"
     ),
+    prepAhead = PrepAheadStrings(
+        title = "Prep ahead",
+        fieldLabel = "Prep ahead (optional)",
+        fieldHint = "Something to do the day before, such as thawing meat or soaking beans.",
+        reminderTitle = "Prep for tomorrow",
+        reminderLine = { mealType, recipe, note -> "$mealType, $recipe: $note" },
+        reminderSetting = "Prep the evening before"
+    ),
     instructionsSteps = "Steps",
     instructionsWriteAll = "Write all",
     instructionsWriteAllHint = "One step per line",
@@ -431,7 +439,7 @@ val englishStrings = Strings(
     backupInvalidFile = "This file isn't a Meal Planner backup.",
 
     notificationSettingsTitle = "Notification Settings",
-    notificationSettingsDescription = "Choose which meals you want to be reminded about, and when to hear about pantry items that are about to expire.",
+    notificationSettingsDescription = "Choose which meals you want to be reminded about, and when to hear about pantry items that are about to expire or prep to do for tomorrow.",
     settingsNotificationsPermissionDenied = "Enable notifications in system settings to receive meal reminders.",
     settingsNotificationsOpenSettings = "Open settings",
     mealReminderPlannedTitle = { mealType, recipes -> "${englishMealTypeName(mealType)}: $recipes" },
@@ -576,6 +584,7 @@ val englishStrings = Strings(
             )
         ),
         englishPantryGuideSection,
+        englishPrepAheadGuideSection,
         GuideSection(
             title = "Spending",
             items = listOf(
@@ -653,5 +662,16 @@ internal val englishPantryGuideSection: GuideSection
             "Cook from it shows recipes that use what you have and miss two ingredients at most, with the missing ones listed. Staples count as at home.",
             "Tap an item to set when it expires. Items that expire within three days move to Use soon, and recipes that use them come first in Cook from it.",
             "A reminder each morning lists what expires today or tomorrow. Change its time or turn it off in Notifications."
+        )
+    )
+
+/** The feature guide's Prep ahead section. French and Spanish show it in English until it is translated. */
+internal val englishPrepAheadGuideSection: GuideSection
+    get() = GuideSection(
+        title = "Prep ahead",
+        items = listOf(
+            "Add a prep-ahead note to a recipe for anything to do the day before, such as thawing meat or soaking beans. Some built-in recipes come with one.",
+            "The note shows on the recipe, above the ingredients.",
+            "Each evening, a reminder lists tomorrow's planned meals that have a note. Change its time or turn it off in Notifications."
         )
     )

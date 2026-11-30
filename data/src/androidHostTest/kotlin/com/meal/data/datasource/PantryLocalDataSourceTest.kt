@@ -66,12 +66,12 @@ class PantryLocalDataSourceTest {
     @Test
     fun dailyRemindersStartFromTheirDefaultsAndKeepChanges() = runTest {
         val dataSource = DailyReminderLocalDataSource(inMemoryDatabase(), Dispatchers.Unconfined)
-        assertEquals(listOf(DailyReminderKind.PANTRY_EXPIRY.defaultReminder()), dataSource.reminders.first())
+        assertEquals(DailyReminderKind.entries.map { it.defaultReminder() }, dataSource.reminders.first())
 
         val changed = DailyReminder(DailyReminderKind.PANTRY_EXPIRY, enabled = false, time = LocalTime(7, 15))
         dataSource.update(changed)
 
-        assertEquals(listOf(changed), dataSource.reminders.first())
+        assertEquals(listOf(changed, DailyReminderKind.PREP_AHEAD.defaultReminder()), dataSource.reminders.first())
     }
 
     @Test

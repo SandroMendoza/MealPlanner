@@ -22,5 +22,6 @@ data class RecipeDto(
     val isFavorite: Boolean = false,
     val isUserCreated: Boolean = true,
     val cuisines: Set<Cuisine> = emptySet(),
-    val mealTypes: Set<MealType> = emptySet()
+    val mealTypes: Set<MealType> = emptySet(),
+    val prepAhead: String? = null
 )
